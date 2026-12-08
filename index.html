@@ -28,6 +28,7 @@ button{font:inherit;color:inherit}
 
 /* topo */
 .top{position:sticky;top:0;z-index:5;padding:14px 0 10px;background:linear-gradient(var(--bg) 72%,transparent)}
+.top::before{content:"";position:absolute;inset:0 -100vw;background:inherit;z-index:-1}
 .top .logo{display:block;height:15px;margin:2px auto 0}
 .bar{height:6px;border-radius:9px;background:rgba(242,246,238,.1);overflow:hidden;margin-top:12px;opacity:0;transition:opacity .3s}
 .bar.on{opacity:1}
@@ -267,6 +268,9 @@ h2{font-size:clamp(23px,6.2vw,29px)}
 .sticky .btn{max-width:484px;margin:0 auto}
 .heroscr .appmock{height:200px}
 .heroscr h1{margin-top:6px}
+.screen.heroscr{min-height:calc(100dvh - 70px);display:flex;flex-direction:column;justify-content:center;align-items:center}
+.heroscr>*{max-width:100%;flex:none}.heroscr .opts{width:100%}
+@media(min-height:740px){.heroscr .appmock{height:250px}}
 @media(max-height:720px){.heroscr .appmock{height:150px}.heroscr .am-live{display:none}}
 .stk-sp{height:96px}
 
@@ -496,8 +500,10 @@ var VIEWS = {
    h+=(c.pergunta?'<p class="capa-q">'+md(c.pergunta)+'</p>':'')+'<div class="opts capa-opts'+(c.animar?' anim':'')+'">';
    c.opcoes.forEach(function(o,k){ h+='<button class="opt" style="animation-delay:'+(120+k*90)+'ms" data-v="'+esc(o.texto)+'"><span class="ic">'+esc(o.emoji||'')+'</span><span class="tx">'+esc(o.texto)+'</span><span class="ck"></span></button>'; });
    h+='</div>';
-  } else h+='<div class="stk-sp"></div>';
-  return h+(c.nota?'<p class="fine">'+md(c.nota)+'</p>':'');
+  }
+  var nota=c.nota?'<p class="fine">'+md(c.nota)+'</p>':'';
+  if(c.modo==='pergunta'&&c.opcoes&&c.opcoes.length) return h+nota;
+  return h+nota+'<div class="stk-sp"></div>';
  },
  q:function(s){
   return '<div class="lbl">'+s.lbl+'</div><h2>'+s.t+'</h2>'+(s.hint?'<p class="hint">'+s.hint+'</p>':'')+opts(s);
