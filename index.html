@@ -327,7 +327,7 @@ var CONFIG = {
   garantia: '',             // ex.: '7 dias de garantia: se não fizer sentido, você pede o reembolso.' (vazio = não mostra)
 
   pixelId: '',              // ID do Pixel da Meta. Vazio = nenhum evento é enviado
-  leadWebhook: '',          // URL que recebe o lead (nome, WhatsApp, respostas, UTMs) em JSON. Vazio = o lead só segue para o checkout
+  leadWebhook: '',          // URL do painel de leads (Apps Script, ver painel/painel.gs). Recebe nome, e-mail, WhatsApp, perfil, respostas e UTMs em JSON. Vazio = o lead só segue para o checkout
 
   // Imagens: hoje apontam para o site do quiz original. O ideal é copiar os arquivos para a hospedagem desta página e trocar a base.
   base: 'https://lp.notoriusinvestimentos.com.br',
@@ -604,9 +604,10 @@ var VIEWS = {
    '<ul class="checks"><li><i></i>Medindo sua exposição ao Brasil</li><li><i></i>Identificando o que está travando seus investimentos</li><li><i></i>Calculando sua nota de proteção</li></ul>';
  },
  captura:function(){
-  return '<div class="lbl">Seu Raio-X está pronto</div><h2>Deixe seu nome e WhatsApp e o <span class="hl">Raio-X abre agora</span></h2>'+
+  return '<div class="lbl">Seu Raio-X está pronto</div><h2>Deixe seu nome, e-mail e WhatsApp e o <span class="hl">Raio-X abre agora</span></h2>'+
    '<div class="locked"><div class="blurbox">'+raioxBody(true)+'</div><div class="lockmsg"><span>🔒 Bloqueado</span></div></div>'+
    '<form id="cap" novalidate style="margin-top:18px"><div class="field"><input id="nome" autocomplete="given-name" placeholder="Seu nome" value="'+esc(lead.nome||'')+'"></div>'+
+   '<div class="field"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Seu melhor e-mail" value="'+esc(lead.email||'')+'"></div>'+
    '<div class="field"><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Seu WhatsApp com DDD" value="'+esc(lead.telRaw||'')+'"></div>'+
    '<button class="btn pulse" type="submit">Abrir meu Raio-X</button>'+
    '<div class="fine lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Seus dados ficam protegidos. Nada de spam.</div></form>';
@@ -764,18 +765,18 @@ function analyse(el){
 
 function maskTel(v){ v=v.replace(/\D/g,'').slice(0,11); if(v.length>6) return '('+v.slice(0,2)+') '+v.slice(2,v.length-4)+'-'+v.slice(-4); if(v.length>2) return '('+v.slice(0,2)+') '+v.slice(2); return v.length?'('+v:''; }
 function capture(el){
-  var f=el.querySelector('#cap'), n=el.querySelector('#nome'), t=el.querySelector('#tel');
+  var f=el.querySelector('#cap'), n=el.querySelector('#nome'), m=el.querySelector('#email'), t=el.querySelector('#tel');
   t.addEventListener('input',function(){ t.value=maskTel(t.value); });
   f.onsubmit=function(e){ e.preventDefault();
-    var nome=n.value.trim(), dig=t.value.replace(/\D/g,'');
-    n.classList.toggle('err', nome.length<2); t.classList.toggle('err', dig.length<10);
-    if(nome.length<2||dig.length<10){ toast('Confira seu nome e WhatsApp'); return; }
-    lead={nome:nome, telRaw:t.value, tel:'55'+dig}; save();
+    var nome=n.value.trim(), mail=m.value.trim().toLowerCase(), mailOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail), dig=t.value.replace(/\D/g,'');
+    n.classList.toggle('err', nome.length<2); m.classList.toggle('err', !mailOk); t.classList.toggle('err', dig.length<10);
+    if(nome.length<2||!mailOk||dig.length<10){ toast('Confira nome, e-mail e WhatsApp'); return; }
+    lead={nome:nome, email:mail, telRaw:t.value, tel:'55'+dig}; save();
     var id=evt('Lead',{content_name:'Quiz 5 ativos',content_category:'quiz'});
     if(CONFIG.leadWebhook && !PREV){
       /* text/plain evita bloqueio de CORS na maioria dos webhooks (Make, Zapier, n8n, planilha); o corpo é JSON */
       try{ fetch(CONFIG.leadWebhook,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({
-        pagina:'quiz-5-ativos', variante:CONFIG.variante, nome:nome, telefone:lead.tel, perfil:perfilInv(), reserva:A.reserva===RES_SIM, nota:nota(), respostas:A, event_id:id, url:location.href,
+        pagina:'quiz-5-ativos', variante:CONFIG.variante, nome:nome, email:mail, telefone:lead.tel, perfil:perfilInv(), reserva:A.reserva===RES_SIM, nota:nota(), respostas:A, event_id:id, url:location.href,
         utm_source:PARAMS.utm_source||null,utm_medium:PARAMS.utm_medium||null,utm_campaign:PARAMS.utm_campaign||null,utm_content:PARAMS.utm_content||null,utm_term:PARAMS.utm_term||null,fbclid:PARAMS.fbclid||null})}).catch(function(){}); }catch(e){}
     }
     next();
@@ -793,7 +794,7 @@ function offer(){
     var u=new URL(CONFIG.checkout);
     Object.keys(PARAMS).forEach(function(k){ if(!u.searchParams.has(k)) u.searchParams.set(k,PARAMS[k]); });
     if(!u.searchParams.has('src')) u.searchParams.set('src',CONFIG.variante);
-    if(lead.nome) u.searchParams.set('name',lead.nome); if(lead.tel) u.searchParams.set('phone',lead.tel);
+    if(lead.nome) u.searchParams.set('name',lead.nome); if(lead.email) u.searchParams.set('email',lead.email); if(lead.tel) u.searchParams.set('phone',lead.tel);
     var sck=u.searchParams.get('sck'); u.searchParams.set('sck',(sck?sck+'.':'')+'perfil_'+perfilInv());
     location.href=u.toString();
   };
