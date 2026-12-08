@@ -274,6 +274,24 @@ h2{font-size:clamp(23px,6.2vw,29px)}
 @media(max-height:720px){.heroscr .appmock{height:150px}.heroscr .am-live{display:none}}
 .stk-sp{height:96px}
 
+/* ===== resultado: recomendação por perfil ===== */
+.ra{display:grid;gap:10px;margin-top:20px;text-align:left}
+.ra-i{display:flex;gap:12px;align-items:flex-start;padding:14px 15px;border-radius:14px;background:var(--card);border:1px solid var(--line);break-inside:avoid}
+.ra-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--lime);color:#0E2213;display:grid;place-items:center;font-family:'Archivo';font-weight:900;font-size:14px}
+.ra-i b{font-family:'Archivo';font-size:17px}
+.ra-i small{display:block;font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin-top:2px}
+.ra-i p{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:13.5px}
+.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ponly{display:none}
+@media print{
+  body{background:#fff;color:#111}
+  body::before,.sticky,.toast,.noprint,.top{display:none!important}
+  .ponly{display:block;font-family:'Archivo';font-weight:900;font-size:18px;margin-bottom:14px}
+  .screen{animation:none}.fb{animation:none;background:#f3f7ea;color:#111;border-color:#9bc53d}.fb b{color:#111}
+  .ra-i{background:#fff;border-color:#ccc}.ra-i p,.sub,.hint,.legal{color:#444}.ra-i small,.hl{color:#3d7a00}
+}
+
 /* confete e toast */
 .cf{position:fixed;top:-12px;width:8px;height:12px;z-index:30;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
@@ -318,6 +336,13 @@ var CONFIG = {
   depoimentos: ['/quiz/dep-carlla.jpg','/quiz/dep-marco.jpg','/quiz/dep-grupo.jpg','/quiz/dep-fernando.jpg','/quiz/dep-joao.jpg'],
   carteiras: ['/quiz/cart-1.jpg','/quiz/cart-2.jpg'],
 
+  // Página de resultado (abre com ?r=1 no fim do link). Vídeo aceita link do YouTube, Vimeo (link de embed) ou arquivo .mp4
+  ferramentaTitulo: 'Sua ferramenta de bônus',
+  ferramentaTexto: 'Assista ao vídeo e veja como usar a ferramenta.',
+  ferramentaVideo: '',      // vazio = mostra "Vídeo em breve"
+  ferramentaUrl: '',        // link da ferramenta. Vazio = o botão avisa que o link está em configuração
+  ferramentaBotao: 'Pegar o link da ferramenta',
+
   avisoLegal: ''            // texto do aviso legal da Notorius (no original está sem preencher). Vazio = mostra só a linha de rentabilidade passada
 };
 
@@ -354,6 +379,7 @@ var S = [
  {id:'demo', type:'demo'},
  {id:'desejo', type:'q', lbl:'Onde você quer chegar', t:'Daqui a 5 anos, o que você quer que seja verdade sobre o seu patrimônio?', o:[['Ter uma parte protegida em dólar','💵'],['Não depender do gerente para decidir','🗝️'],['Saber por que tenho cada ativo','🎯'],['Estar protegido se o Brasil piorar','🛡️']]},
  {id:'p10', type:'q', lbl:'Seu momento', t:'Quanto você tem investido hoje?', hint:'Fica só entre a gente. Serve para entender o seu momento.', o:[['Até R$ 10 mil','1'],['R$ 10 a 50 mil','2'],['R$ 50 a 200 mil','3'],['R$ 200 mil a 1 milhão','4'],['Acima de R$ 1 milhão','5']], num:true},
+ {id:'reserva', type:'q', lbl:'Seu momento', t:'Você já tem uma reserva de emergência?', hint:'Dinheiro guardado para imprevistos, que cobre pelo menos 6 meses das suas contas.', o:[['Sim, já tenho','✅'],['Ainda não tenho','⏳']]},
  {id:'deps', type:'deps'},
  {id:'p11', type:'q', lbl:'Última pergunta', t:'Se você recebesse hoje 5 ativos selecionados para o seu perfil, começaria a investir nesta semana?', o:[['Sim','✅'],['Sim, se eu entender o porquê de cada um','🧠']]},
  {id:'analise', type:'analise'},
@@ -373,6 +399,32 @@ var P4T = {'Gerente do banco':'quem decide onde você investe é o gerente do ba
 var P6T = {'Risco Brasil e contas públicas':'o risco Brasil','Real perdendo valor':'ver o real perdendo valor','Não saber se meus investimentos são bons':'não saber se seus investimentos são bons','Perder dinheiro na bolsa':'perder dinheiro na bolsa'};
 var DES = {'Ter uma parte protegida em dólar':'ter uma parte do patrimônio protegida em dólar','Não depender do gerente para decidir':'parar de depender do gerente para decidir','Saber por que tenho cada ativo':'saber por que você tem cada ativo','Estar protegido se o Brasil piorar':'estar protegido se o Brasil piorar'};
 var TITULO = {'Risco Brasil e contas públicas':'Seu patrimônio não precisa ficar refém do <span class="hl">risco Brasil</span>','Real perdendo valor':'Pare de deixar todo o seu dinheiro numa <span class="hl">moeda só</span>','Não saber se meus investimentos são bons':'Saiba quais ativos fazem sentido para o seu perfil hoje, <span class="hl">e por quê</span>','Perder dinheiro na bolsa':'Investir com <span class="hl">critério</span>, e não com palpite'};
+
+/* Recomendação por perfil (regra do Felipe). Para trocar um ativo, edite REC; o texto de cada um fica em ATIVOS. */
+var REC = {
+ conservador:{com:['IAU','IVV','VT','Bitcoin','USDC'],        sem:['Tesouro Selic','IAU','IVV','Bitcoin','USDC']},
+ moderado:   {com:['IAU','QQQ','HACK','IVV','Bitcoin'],       sem:['Tesouro Selic','IAU','QQQ','IVV','Bitcoin']},
+ arrojado:   {com:['IAU','CELH','QQQ','Bitcoin','Ethereum']}  // arrojado sem reserva não existe: cai no moderado (trava da reserva)
+};
+var ATIVOS = {
+ 'Tesouro Selic':['Renda fixa · Brasil','Título público com liquidez diária. É onde a sua reserva de emergência fica, antes de qualquer outro ativo.'],
+ 'IAU':['ETF · ouro','iShares Gold Trust. Acompanha o preço do ouro, a proteção clássica em momentos de crise.'],
+ 'IVV':['ETF · S&P 500','As 500 maiores empresas dos Estados Unidos em um único ativo.'],
+ 'VT':['ETF · ações globais','Vanguard Total World. Milhares de empresas de dezenas de países em um único ativo.'],
+ 'QQQ':['ETF · Nasdaq-100','As 100 maiores empresas não financeiras da Nasdaq, com peso forte em tecnologia.'],
+ 'HACK':['ETF · cibersegurança','Uma cesta de empresas de segurança digital.'],
+ 'CELH':['Ação · EUA','Celsius Holdings, empresa de bebidas energéticas. É uma ação individual, com mais oscilação.'],
+ 'Bitcoin':['Cripto','A maior criptomoeda do mundo, com oferta limitada. Oscila bastante.'],
+ 'Ethereum':['Cripto','A segunda maior criptomoeda, base de aplicações e contratos digitais. Oscila bastante.'],
+ 'USDC':['Cripto · dólar digital','Moeda digital lastreada em dólar. Faz o papel de caixa em dólar.']
+};
+var CRIPTO = {conservador:'Cripto entra em proporção baixa: Bitcoin e USDC.', moderado:'Cripto entra com um pouco mais de peso, só em Bitcoin.', arrojado:'Cripto entra com Bitcoin e Ethereum.'};
+var RES_SIM = 'Sim, já tenho';
+function recomendacao(perfil,temReserva){
+  var ajustado = perfil==='arrojado' && !temReserva;
+  if(ajustado) perfil='moderado';
+  return {perfil:perfil, reserva:temReserva, ajustado:ajustado, ativos:REC[perfil][temReserva?'com':'sem']};
+}
 
 /* nota de proteção (0 a 100), só a partir das respostas */
 function nota(){
@@ -424,7 +476,7 @@ function save(){ if(PREV) return; try{sessionStorage.setItem(KEY,JSON.stringify(
 /* parâmetros de entrada (UTMs, fbclid, src...) guardados durante a sessão */
 var PARAMS = (function(){
   var p = {}; try{ p = JSON.parse(sessionStorage.getItem(KEY+'_params')||'{}'); }catch(e){}
-  QS.forEach(function(v,k){ if(['preview','step'].indexOf(k)<0) p[k]=v; });
+  QS.forEach(function(v,k){ if(['preview','step','r','perfil','reserva','nome'].indexOf(k)<0) p[k]=v; });
   try{ sessionStorage.setItem(KEY+'_params',JSON.stringify(p)); }catch(e){}
   return p;
 })();
@@ -723,7 +775,7 @@ function capture(el){
     if(CONFIG.leadWebhook && !PREV){
       /* text/plain evita bloqueio de CORS na maioria dos webhooks (Make, Zapier, n8n, planilha); o corpo é JSON */
       try{ fetch(CONFIG.leadWebhook,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({
-        pagina:'quiz-5-ativos', variante:CONFIG.variante, nome:nome, telefone:lead.tel, perfil:perfilInv(), nota:nota(), respostas:A, event_id:id, url:location.href,
+        pagina:'quiz-5-ativos', variante:CONFIG.variante, nome:nome, telefone:lead.tel, perfil:perfilInv(), reserva:A.reserva===RES_SIM, nota:nota(), respostas:A, event_id:id, url:location.href,
         utm_source:PARAMS.utm_source||null,utm_medium:PARAMS.utm_medium||null,utm_campaign:PARAMS.utm_campaign||null,utm_content:PARAMS.utm_content||null,utm_term:PARAMS.utm_term||null,fbclid:PARAMS.fbclid||null})}).catch(function(){}); }catch(e){}
     }
     next();
@@ -731,6 +783,8 @@ function capture(el){
 }
 
 function offer(){
+  /* localStorage: a página de resultado abre depois do pagamento, às vezes em outra aba */
+  if(!PREV) try{ localStorage.setItem(RKEY, JSON.stringify({perfil:perfilInv(), reserva:A.reserva===RES_SIM, nome:(lead.nome||'').split(' ')[0]})); }catch(e){}
   evt('ViewContent',{content_name:'Oferta quiz 5 ativos'});
   sticky.innerHTML='<a class="btn pulse" id="buy" href="#">Quero meus 5 ativos</a>'; sticky.classList.add('on');
   var go=function(e){ e.preventDefault();
@@ -747,9 +801,60 @@ function offer(){
   document.querySelectorAll('.buy-in').forEach(function(b){ b.onclick=go; });
 }
 
-if(!S[cur]) cur=0;
-if(S[cur].type==='analise' && !PREV) cur++;
-render();
+/* ============ RESULTADO (?r=1): recomendação, download e ferramenta ============
+   Lê o perfil salvo neste aparelho. Também aceita o link pronto: ?r=1&perfil=moderado&reserva=nao&nome=Ana */
+var RKEY = 'ntrQuiz_res';
+function videoHtml(u){
+  if(!u) return '<div class="vid">Vídeo em breve</div>';
+  var yt=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/), fr=' title="Vídeo da ferramenta" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>';
+  if(yt) return '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'"'+fr;
+  if(/\.(mp4|webm)(\?|$)/i.test(u)) return '<div class="vid"><video src="'+esc(u)+'" controls playsinline preload="metadata"></video></div>';
+  return '<div class="vid"><iframe src="'+esc(u)+'"'+fr;
+}
+function resultado(){
+  var sv={}; try{ sv=JSON.parse(localStorage.getItem(RKEY)||'{}')||{}; }catch(e){}
+  var perfil=QS.get('perfil')||sv.perfil, rq=QS.get('reserva');
+  var temRes = rq!==null ? rq==='sim' : sv.reserva===true;
+  var nome = (QS.get('nome')||sv.nome||'').slice(0,40);
+  $('#bar').style.display='none';
+  var el=document.createElement('div'); el.className='screen'; stage.appendChild(el);
+  if(!Object.prototype.hasOwnProperty.call(REC,perfil)){
+    el.innerHTML='<h2>Não encontramos o seu Raio-X <span class="hl">neste aparelho</span></h2><p class="sub">Abra este link no mesmo celular ou computador em que você respondeu o quiz. Se não der certo, peça o seu link pelo WhatsApp.</p>';
+    return;
+  }
+  var r=recomendacao(perfil,temRes), P={conservador:'Conservador',moderado:'Moderado',arrojado:'Arrojado'};
+  var h='<div class="ponly">Notorius Wealth · Recomendação de '+esc(nome||'investidor')+'</div>'+
+   '<h1>'+(nome?esc(nome)+', estes':'Estes')+' são os seus <span class="hl">5 ativos</span></h1>'+
+   '<p class="sub">Perfil <b style="color:var(--ink)">'+P[r.perfil]+'</b> · '+(r.reserva?'com':'sem')+' reserva de emergência</p>'+
+   (r.ajustado?'<div class="fb">Suas respostas indicam perfil <b>arrojado</b>. Como você ainda não tem reserva de emergência, a recomendação segue a do perfil <b>moderado</b>.</div>':'')+
+   (r.reserva?'':'<div class="fb"><b>Reserva primeiro.</b> Monte a sua reserva de emergência no Tesouro Selic antes de comprar os outros ativos.</div>')+
+   '<div class="ra">';
+  r.ativos.forEach(function(a,i){ h+='<div class="ra-i"><span class="ra-n">'+(i+1)+'</span><div><b>'+a+'</b><small>'+ATIVOS[a][0]+'</small><p>'+ATIVOS[a][1]+'</p></div></div>'; });
+  h+='</div><p class="hint">'+CRIPTO[r.perfil]+'</p>'+
+   '<button class="btn noprint" id="pdf">Baixar minha recomendação</button>'+
+   '<p class="fine noprint">Na janela que abrir, escolha “Salvar como PDF”.</p>'+
+   '<div class="box noprint"><h3>'+esc(CONFIG.ferramentaTitulo)+'</h3>'+videoHtml(CONFIG.ferramentaVideo)+
+   (CONFIG.ferramentaTexto?'<p class="hint" style="text-align:center">'+esc(CONFIG.ferramentaTexto)+'</p>':'')+
+   '<a class="btn pulse" id="tool" href="'+esc(CONFIG.ferramentaUrl||'#')+'" target="_blank" rel="noopener">'+esc(CONFIG.ferramentaBotao)+'</a></div>'+
+   '<div class="author noprint"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI · Cofundador da Notorius Wealth</span></div></div>'+
+   '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'São ativos que a Notorius considera interessantes para o seu perfil no momento atual, sem percentual de alocação. Rentabilidade passada não é garantia de rentabilidade futura.</div>';
+  el.innerHTML=h;
+  /* shortcut: o download usa a impressão do navegador (Salvar como PDF); trocar por PDF gerado se o Felipe quiser um arquivo com layout próprio */
+  $('#pdf').onclick=function(){ custom('ResultadoDownload',{perfil:r.perfil}); window.print(); };
+  $('#tool').onclick=function(e){ if(!CONFIG.ferramentaUrl){ e.preventDefault(); toast('Link em configuração'); return; } custom('FerramentaClique',{perfil:r.perfil}); };
+  custom('ResultadoVisto',{perfil:r.perfil,reserva:r.reserva});
+}
+if(PREV){ /* autoteste da regra: só roda no modo preview */
+  Object.keys(REC).forEach(function(p){ Object.keys(REC[p]).forEach(function(k){ console.assert(REC[p][k].length===5 && REC[p][k].every(function(a){return ATIVOS[a];}), 'REC inválido: '+p+'/'+k); }); });
+  console.assert(recomendacao('arrojado',false).ativos===REC.moderado.sem && recomendacao('arrojado',true).ativos===REC.arrojado.com, 'trava da reserva');
+}
+
+if(QS.get('r')==='1') resultado();
+else {
+  if(!S[cur]) cur=0;
+  if(S[cur].type==='analise' && !PREV) cur++;
+  render();
+}
 </script>
 </body>
 </html>
