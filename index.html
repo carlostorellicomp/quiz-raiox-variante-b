@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raio-X do seu patrimônio · Notorius Wealth</title>
+<meta name="description" content="Responda algumas perguntas rápidas e descubra quais 5 ativos fazem sentido para o seu perfil hoje.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E2213">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E2213; --bg2:#15301B; --card:#18361F; --card2:#1E3F26;
+  --ink:#F2F6EE; --ink2:#C4D3C6; --muted:#8FA694;
+  --lime:#A8E63A; --lime2:#C5F26F; --limeDim:rgba(168,230,58,.14);
+  --line:rgba(242,246,238,.12); --amber:#E8A33A; --red:#E06B52;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 520px at 50% -12%,rgba(168,230,58,.14),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(168,230,58,.06),transparent 60%)}
+button{font:inherit;color:inherit}
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 18px calc(24px + env(safe-area-inset-bottom));text-align:center}
+
+/* topo */
+.top{position:sticky;top:0;z-index:5;padding:14px 0 10px;background:linear-gradient(var(--bg) 72%,transparent)}
+.top .logo{display:block;height:15px;margin:2px auto 0}
+.bar{height:6px;border-radius:9px;background:rgba(242,246,238,.1);overflow:hidden;margin-top:12px;opacity:0;transition:opacity .3s}
+.bar.on{opacity:1}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--lime2));border-radius:9px;box-shadow:0 0 12px rgba(168,230,58,.6);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+/* telas */
+.screen{padding:16px 0 8px;animation:in .45s cubic-bezier(.2,.8,.2,1) both}
+.screen.out{animation:out .22s ease both}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateY(-12px)}}
+.lbl{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);margin-bottom:12px}
+.screen:not(.heroscr) .lbl{display:none}
+.lbl::before,.lbl::after{content:"";width:16px;height:1px;background:var(--lime);opacity:.7}
+h1,h2{font-family:'Archivo';font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,7.2vw,36px)}
+h2{font-size:clamp(23px,6.2vw,29px)}
+.sub{color:var(--ink2);margin:12px auto 0;font-size:15.5px;max-width:42ch;text-wrap:pretty}
+.hint{color:var(--muted);margin:10px auto 0;font-size:13.5px;max-width:40ch}
+.hl{color:var(--lime)}
+.capa-media{margin:0 auto 6px;border-radius:18px;overflow:hidden;max-width:100%}
+.capa-media img,.capa-media video{display:block;width:100%;height:auto}
+.capa-media.media{max-width:78%}.capa-media.pequena{max-height:150px}.capa-media.pequena img{height:150px;object-fit:cover}
+.capa-q{font-weight:700;font-size:17px;margin:20px auto 4px;max-width:36ch}
+.capa-opts .opt{opacity:1}
+.capa-opts.anim .opt{animation:capaIn .45s ease both}
+@keyframes capaIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* opções */
+.opts{display:grid;gap:10px;margin-top:22px;text-align:left}
+.opts.two{grid-template-columns:1fr 1fr}
+.screen.heroscr .opts{margin-top:12px}.screen.heroscr .sub{margin-top:8px}
+.opt{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:15px 16px;border-radius:var(--r);background:var(--card);border:1.5px solid var(--line);cursor:pointer;transition:transform .15s,border-color .2s,background .2s;opacity:0;animation:pop .4s cubic-bezier(.2,.8,.2,1) forwards;font-weight:600;font-size:15.5px;overflow:hidden}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.opt:hover{border-color:rgba(168,230,58,.55);background:var(--card2)}
+.opt:active{transform:scale(.98)}
+.opt .ic{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(242,246,238,.06);display:grid;place-items:center;font-size:21px}
+.opt .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.opt .ck{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;transition:.2s}
+.opt.sel{border-color:var(--lime);background:linear-gradient(90deg,rgba(168,230,58,.18),rgba(168,230,58,.06))}
+.opt.sel .ck{background:var(--lime);border-color:var(--lime)}
+.opt.sel .ck::after{content:"";width:6px;height:10px;border:solid #0E2213;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.opt.big{flex-direction:column;justify-content:center;text-align:center;padding:18px 10px;gap:8px}
+.opt.big .ic{width:56px;height:56px;font-size:30px;border-radius:50%}
+.opt.big .ck{position:absolute;top:10px;right:10px}
+.ripple{position:absolute;border-radius:50%;background:rgba(168,230,58,.35);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.fb{margin:16px auto 0;max-width:40ch;padding:12px 14px;border-radius:12px;background:var(--limeDim);border:1px solid rgba(168,230,58,.35);font-size:14.5px;color:var(--ink);animation:in .35s ease both}
+.fb b{color:var(--lime)}
+
+/* botões */
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:22px;padding:18px 20px;border:0;border-radius:14px;background:var(--lime);color:#0E2213;font-family:'Archivo';font-weight:800;font-size:16.5px;letter-spacing:.01em;cursor:pointer;box-shadow:0 10px 30px -10px rgba(168,230,58,.55);transition:transform .15s,filter .2s;text-decoration:none}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:scale(.98)}
+.btn.pulse{animation:pulse 1.3s cubic-bezier(.3,.7,.4,1) infinite;transform-origin:center}
+@keyframes pulse{0%{transform:scale(1);box-shadow:0 10px 30px -10px rgba(168,230,58,.55),0 0 0 0 rgba(168,230,58,.6)}18%{transform:scale(1.09)}32%{transform:scale(.97)}46%{transform:scale(1.05)}60%{transform:scale(1);box-shadow:0 10px 30px -10px rgba(168,230,58,.55),0 0 0 14px rgba(168,230,58,0)}100%{transform:scale(1);box-shadow:0 10px 30px -10px rgba(168,230,58,.55),0 0 0 0 rgba(168,230,58,0)}}
+.fine{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+/* selo do Felipe */
+@keyframes slide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.badge{position:absolute;right:calc(50% - 168px);top:26px;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:99px;background:rgba(14,34,19,.92);border:1px solid rgba(168,230,58,.4);font-size:11px;text-align:left;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);animation:bob 3s ease-in-out infinite}
+.badge img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1.5px solid var(--lime)}
+.badge b{display:block;font-family:'Archivo';font-size:11.5px}
+.badge span{color:var(--muted);font-size:10px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(max-width:400px){.badge{right:0}}
+
+/* respiro */
+.panel{margin-top:22px;padding:20px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.split{display:flex;height:46px;border-radius:12px;overflow:hidden;margin:14px 0 10px}
+.split div{display:flex;align-items:center;padding:0 12px;font-family:'Archivo';font-weight:800;font-size:14px;white-space:nowrap;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.split .br{background:#2B5734;color:var(--ink)}
+.split .ex{background:var(--lime);color:#0E2213;justify-content:flex-end}
+.legend{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px}
+.quote{font-size:16.5px;line-height:1.55;color:var(--ink);margin:18px auto 0;max-width:40ch}
+.quote strong{color:var(--lime);font-weight:600}
+.bigic{width:62px;height:62px;border-radius:18px;background:var(--limeDim);display:grid;place-items:center;font-size:32px;margin:6px auto 16px;animation:bob 2.4s ease-in-out infinite}
+.author{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px}
+.author img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--lime)}
+.author div{text-align:left}
+.author b{display:block;font-family:'Archivo';font-size:14.5px}
+.author span{font-size:12.5px;color:var(--muted)}
+@keyframes scan{to{top:100%}}
+
+/* ===== mockup do app (abertura) ===== */
+.amwrap{position:relative;margin:2px auto 0;width:100%;max-width:360px}
+.appmock{position:relative;width:268px;height:292px;margin:14px auto 0;border-radius:32px 32px 0 0;background:#000;padding:18px 16px 0;text-align:left;overflow:hidden;
+  box-shadow:0 0 0 7px #142a1a,0 0 0 8px rgba(242,246,238,.14),0 40px 70px -24px rgba(0,0,0,.85);
+  -webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent)}
+.appmock .nt{position:absolute;left:50%;top:0;transform:translateX(-50%);width:84px;height:18px;border-radius:0 0 12px 12px;background:#142a1a}
+.am-logo{display:block;height:12px;margin-top:6px}
+.am-live{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;border-radius:12px;background:#111;border:1px solid #222;font-size:10px}
+.am-live i{width:6px;height:6px;border-radius:50%;background:#B5EB2A;box-shadow:0 0 0 3px rgba(181,235,42,.18);animation:blink 1.6s ease-in-out infinite;flex:none}
+@keyframes blink{50%{opacity:.35}}
+.am-live b{display:block;font-weight:600;color:#fff;font-size:10px}
+.am-live span{color:#8a8a8a;font-size:9px}
+.am-chip{display:inline-flex;align-items:center;gap:5px;margin-top:12px;padding:4px 9px;border-radius:99px;background:rgba(181,235,42,.1);border:1px solid rgba(181,235,42,.4);color:#B5EB2A;font-size:10px;font-weight:600}
+.am-chip em{font-style:normal;filter:blur(3.2px)}
+.am-h{font-family:'Inter';font-weight:700;font-size:23px;letter-spacing:-.02em;margin-top:6px;color:#fff;line-height:1.1}
+.am-s{font-size:9.5px;color:#8a8a8a;margin-top:3px}
+.am-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #1d1d1d;opacity:0;animation:slide .55s cubic-bezier(.2,.8,.2,1) forwards}
+.am-ic{flex:none;width:28px;height:28px;border-radius:8px;background:#f1f1f1;display:grid;place-items:center;overflow:hidden}
+.am-ic i{display:block;width:16px;height:16px;border-radius:4px;filter:blur(2.4px)}
+.am-nm{flex:1;min-width:0}
+.am-nm b{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.8);filter:blur(2.2px)}
+.am-nm span{display:block;font-size:9.5px;color:#8f8f8f;margin-top:5px}
+.am-sp{flex:none;width:44px;height:20px}
+.am-sp path{fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-dasharray:140;stroke-dashoffset:140;animation:draw 1.4s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.am-pr{flex:none;width:52px;text-align:right}
+.am-pr b{display:block;height:8px;margin-left:auto;width:42px;border-radius:4px;background:rgba(255,255,255,.8);filter:blur(2.2px)}
+.am-pr span{display:block;font-size:9.5px;margin-top:5px;font-weight:600}
+.up{color:#B5EB2A}.dn{color:#F06A50}
+.am-lock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:rgba(0,0,0,.82);border:1px solid rgba(181,235,42,.45);color:#fff;font-size:10.5px;font-weight:600;backdrop-filter:blur(4px);z-index:2}
+.am-scan{position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(transparent,rgba(181,235,42,.14),transparent);animation:scanl 3.6s ease-in-out infinite 1.2s;pointer-events:none}
+@keyframes scanl{0%{top:-60px}60%,100%{top:110%}}
+.amwrap .badge{right:-8px;top:-14px;z-index:3}
+@media(max-width:380px){.amwrap .badge{right:0}}
+@media(max-height:720px){.appmock{height:228px}.am-live{display:none}.amwrap .badge{top:-10px}}
+
+/* ===== demo: tela de um ativo no app ===== */
+.ad{margin:20px auto 0;max-width:330px;padding:16px;border-radius:22px;background:#000;border:1px solid #222;text-align:left;position:relative;overflow:hidden}
+.ad .tg{position:absolute;right:12px;top:12px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a;border:1px solid #2a2a2a;padding:3px 7px;border-radius:6px}
+.ad-top{display:flex;align-items:center;gap:12px}
+.ad-top .am-ic{width:44px;height:44px;border-radius:12px}.ad-top .am-ic i{width:24px;height:24px}
+.ad-tk{font-family:'Archivo';font-weight:900;font-size:24px;letter-spacing:.02em;filter:blur(5px);user-select:none;color:#fff}
+.ad-nm{height:8px;width:120px;border-radius:4px;background:rgba(255,255,255,.5);filter:blur(2px);margin-top:6px}
+.ad-px{font-family:'Inter';font-weight:700;font-size:28px;margin-top:14px;color:#fff}
+.ad-px span{filter:blur(6px)}
+.ad-ch{margin-top:6px;height:84px}
+.ad-ch path{fill:none;stroke:#F06A50;stroke-width:2;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.8s ease forwards .2s}
+.ad-teto{margin-top:10px;padding:14px;border-radius:16px;background:#111}
+.ad-teto b{display:block;color:#B5EB2A;font-weight:700;font-size:15px}
+.ad-teto b span{filter:blur(4px)}
+.ad-teto p{margin:6px 0 10px;font-size:12px;color:#9a9a9a}
+.ad-sl{position:relative;height:3px;border-radius:3px;background:#2c2c2c}
+.ad-sl i{position:absolute;top:50%;left:0;width:12px;height:12px;border-radius:50%;background:#B5EB2A;transform:translate(-50%,-50%);animation:dot 1.4s cubic-bezier(.2,.8,.2,1) forwards .6s}
+@keyframes dot{to{left:38%}}
+.ad .sec{margin-top:12px;opacity:.22;filter:blur(1.5px);transition:opacity .5s,filter .5s}
+.ad.open .sec{opacity:1;filter:none}
+.ad .sec small{display:block;font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.12em;color:#8a8a8a;text-transform:uppercase}
+.ad .sec p{margin:4px 0 0;font-size:13px;color:#ddd}
+.ad .scan{position:absolute;left:0;right:0;height:50px;background:linear-gradient(transparent,rgba(181,235,42,.22),transparent);top:-50px}
+.ad.scanning .scan{animation:scan 1.3s ease-in-out}
+
+/* ===== provas sociais ===== */
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:20px -18px 0;padding:4px 18px 8px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.car .cd{flex:none;width:86%;scroll-snap-align:center;border-radius:16px;overflow:hidden;background:#F3F5EF;border:1px solid rgba(242,246,238,.18);box-shadow:0 14px 30px -14px rgba(0,0,0,.6);display:flex;align-items:center}
+.car .cd img{display:block;width:100%}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.dots i{width:6px;height:6px;border-radius:9px;background:rgba(242,246,238,.25);transition:.3s}
+.dots i.on{width:18px;background:var(--lime)}
+.proofnote{font-size:11.5px;color:var(--muted);margin-top:10px}
+.carts{display:grid;gap:10px;margin-top:12px}
+.carts img{display:block;width:100%;border-radius:12px;border:1px solid var(--line)}
+
+/* ===== card de oferta ===== */
+.oc{position:relative;margin-top:22px;padding:30px 20px 20px;border-radius:22px;background:linear-gradient(180deg,#1E3F26,#16301D);border:2px solid var(--lime);box-shadow:0 20px 50px -20px rgba(168,230,58,.35);text-align:left}
+.oc-tag{position:absolute;top:-15px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--lime);color:#0E2213;font-family:'Archivo';font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:99px}
+.oc-t{font-family:'Archivo';font-weight:900;font-size:28px;text-align:center;color:var(--lime);margin:0}
+.oc-s{text-align:center;color:var(--ink2);font-size:14px;margin:4px 0 16px}
+.oc-l{list-style:none;padding:0;margin:0;display:grid;gap:11px}
+.oc-l li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.35;font-weight:500}
+.oc-l .ok{flex:none;width:22px;height:22px;border-radius:50%;background:var(--lime);color:#0E2213;display:grid;place-items:center;font-weight:900;font-size:13px;margin-top:1px}
+.oc-l .gift{flex:none;font-size:19px;line-height:1.2}
+.oc-l.bon b{display:block;font-weight:700}
+.oc-l.bon em{display:block;font-style:normal;color:var(--ink2);font-size:13.5px;margin-top:2px}
+.oc-b{margin:20px 0 12px;text-align:center;font-family:'Archivo';font-weight:900;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.oc-p{margin-top:22px;text-align:center}
+.oc-p small,.oc-p s{display:block;font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.oc-p s{color:var(--red);text-transform:none;letter-spacing:0;font-size:14px}
+.oc-p b{display:block;font-family:'Archivo';font-weight:900;font-size:54px;line-height:1.05;color:#fff}
+.oc-p b i{font-style:normal;font-size:22px;color:var(--lime);margin-right:6px;vertical-align:14px}
+.oc .btn{margin-top:14px}
+.oc-safe{text-align:center;font-size:12.5px;color:var(--muted);margin:10px 0 0}
+
+/* analisando */
+.ring{width:150px;height:150px;margin:28px auto 8px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-family:'Archivo';font-weight:900;font-size:34px}
+.checks{list-style:none;padding:0;margin:24px auto 0;display:grid;gap:12px;max-width:340px;text-align:left}
+.checks li{display:flex;align-items:center;gap:12px;color:var(--muted);transition:color .3s}
+.checks li i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;transition:.3s}
+.checks li.on{color:var(--ink)}
+.checks li.on i{background:var(--lime);border-color:var(--lime)}
+.checks li.on i::after{content:"";width:5px;height:9px;border:solid #0E2213;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks li.run i{border-color:var(--lime);border-top-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* raio-x */
+.score{margin:20px auto 0;width:190px;height:110px;position:relative}
+.score svg{overflow:visible}
+.score .v{position:absolute;left:0;right:0;bottom:2px;font-family:'Archivo';font-weight:900;font-size:40px;line-height:1}
+.score .v small{font-size:15px;color:var(--muted);font-weight:700}
+.verdict{font-family:'Archivo';font-weight:800;font-size:17px;margin-top:8px}
+.ind{display:grid;gap:10px;margin-top:18px;text-align:left}
+.ic3{padding:13px 15px;border-radius:14px;background:var(--card);border:1px solid var(--line);opacity:0;animation:pop .5s cubic-bezier(.2,.8,.2,1) forwards}
+.ic3 .rw{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ic3 .lb{font-size:13.5px;color:var(--ink2)}
+.ic3 .lv{font-family:'Archivo';font-weight:800;font-size:15px}
+.meter{height:8px;border-radius:9px;background:rgba(242,246,238,.08);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:9px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.lv.bad{color:var(--red)} .lv.mid{color:var(--amber)} .lv.good{color:var(--lime)}
+.diag{margin-top:14px;padding:18px;border-radius:var(--r);border:1.5px solid var(--lime);background:linear-gradient(180deg,rgba(168,230,58,.12),rgba(168,230,58,.03));text-align:left}
+.diag p{margin:0 0 10px;font-size:15px}
+.diag p:last-child{margin:0}
+.tag{display:inline-block;font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#0E2213;background:var(--lime);padding:4px 9px;border-radius:6px;margin-bottom:12px}
+.locked{position:relative;margin-top:14px;max-height:170px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.locked .blurbox{filter:blur(7px);pointer-events:none;user-select:none;opacity:.85}
+.locked .lockmsg{position:absolute;inset:0;display:grid;place-items:center}
+.locked .lockmsg span{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;background:rgba(14,34,19,.92);border:1px solid rgba(168,230,58,.5);font-family:'Archivo';font-weight:800;font-size:13.5px}
+
+/* captura */
+.field{margin-top:12px;text-align:left}
+.field input{width:100%;padding:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;outline:none;transition:border-color .2s;text-align:center}
+.field input:focus{border-color:var(--lime)}
+.field input.err{border-color:var(--red)}
+.lock{display:flex;align-items:center;justify-content:center;gap:6px}
+
+/* oferta */
+.box{margin-top:18px;padding:20px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-align:left}
+.box h3{font-family:'Archivo';font-size:16px;margin:0 0 14px;text-align:center}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;text-align:center;font-size:12.5px;color:var(--ink2)}
+.flow div{padding:12px 6px;border-radius:12px;background:rgba(242,246,238,.04);border:1px solid var(--line)}
+.flow div span{display:block;font-size:22px;margin-bottom:4px}
+.flow em{color:var(--lime);font-style:normal}
+.faq{margin-top:18px;text-align:left}
+.faq details{border-bottom:1px solid var(--line);padding:14px 2px}
+.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::after{content:"+";color:var(--lime);font-family:'Archivo';font-weight:800}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:8px 0 0;color:var(--ink2);font-size:14.5px}
+.legal{font-size:11px;color:var(--muted);margin-top:24px;line-height:1.5}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);display:none}
+.sticky.on{display:block}
+.sticky .btn{max-width:484px;margin:0 auto}
+.heroscr .appmock{height:200px}
+.heroscr h1{margin-top:6px}
+@media(max-height:720px){.heroscr .appmock{height:150px}.heroscr .am-live{display:none}}
+.stk-sp{height:96px}
+
+/* confete e toast */
+.cf{position:fixed;top:-12px;width:8px;height:12px;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-20px);z-index:25;background:var(--lime);color:#0E2213;font-family:'Archivo';font-weight:800;font-size:14px;padding:10px 16px;border-radius:99px;opacity:0;transition:.35s;white-space:nowrap;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <img class="logo" id="logo" alt="Notorius">
+    <div class="bar" id="bar"><i></i></div>
+  </div>
+  <div id="stage"></div>
+</div>
+<div class="sticky" id="sticky"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO DA VARIANTE (preencher antes de rodar tráfego)
+   Tudo que muda entre o quiz original e este teste A/B está aqui.
+   ===================================================================== */
+var CONFIG = {
+  variante: 'variante_b',   // vai no "src" do checkout quando o link do anúncio não traz src, para separar as vendas deste teste
+  produto: 'MPI · Meu Próximo Investimento',
+  preco: 'R$ 29,90',        // vazio = esconde o bloco de preço
+  precoDe: '',              // ex.: 'R$ 97' (opcional)
+  valor: 29.90,             // mesmo preço em número, para o evento de checkout do Pixel
+  checkout: 'https://pay.kiwify.com.br/8Vc1RXI',   // mesmo checkout do quiz original. UTMs, nome e WhatsApp são repassados
+  garantia: '',             // ex.: '7 dias de garantia: se não fizer sentido, você pede o reembolso.' (vazio = não mostra)
+
+  pixelId: '',              // ID do Pixel da Meta. Vazio = nenhum evento é enviado
+  leadWebhook: '',          // URL que recebe o lead (nome, WhatsApp, respostas, UTMs) em JSON. Vazio = o lead só segue para o checkout
+
+  // Imagens: hoje apontam para o site do quiz original. O ideal é copiar os arquivos para a hospedagem desta página e trocar a base.
+  base: 'https://lp.notoriusinvestimentos.com.br',
+  logo: '/quiz/logo-app.png',
+  fotoFelipe: '/quiz/felipe.jpg',
+  depoimentos: ['/quiz/dep-carlla.jpg','/quiz/dep-marco.jpg','/quiz/dep-grupo.jpg','/quiz/dep-fernando.jpg','/quiz/dep-joao.jpg'],
+  carteiras: ['/quiz/cart-1.jpg','/quiz/cart-2.jpg'],
+
+  avisoLegal: ''            // texto do aviso legal da Notorius (no original está sem preencher). Vazio = mostra só a linha de rentabilidade passada
+};
+
+/* Capa. Use *asteriscos* para destacar em verde.
+   modo 'botao' = capa com botão. modo 'pergunta' = a capa já abre com a pergunta de "onde está seu dinheiro" (preencha opcoes). */
+var CAPA = {
+  prova: 'Raio-X do patrimônio · 2 minutos',
+  titulo: 'Seu patrimônio está *protegido* ou preso ao risco Brasil?',
+  subtitulo: 'Responda 2 minutos de perguntas e veja os *5 ativos* que fazem sentido para o seu perfil, com até quanto vale pagar em cada um.',
+  midia: 'mockup',          // 'mockup' | 'imagem' | 'video'
+  imagem: '', video: '', imagem_tam: 'grande',
+  modo: 'botao',
+  botao: 'Fazer meu Raio-X agora',
+  pergunta: '', opcoes: [], animar: false,   // opcoes: [{emoji:'🏦', texto:'Poupança ou banco grande'}, ...]
+  nota: 'Feito pelo Felipe Guimarães, analista CNPI · Resultado na hora'
+};
+
+/* ============ CONTEÚDO (igual ao quiz original) ============ */
+var S = [
+ {id:'abertura', type:'hero'},
+ {id:'p1', type:'q', lbl:'Sobre você', t:'Você é:', big:true, o:[['Homem','🙋‍♂️'],['Mulher','🙋‍♀️']]},
+ {id:'p2', type:'q', lbl:'Sobre você', t:'Qual a sua idade?', o:[['18 a 29','🌱'],['30 a 39','🚀'],['40 a 49','🏛️'],['50+','🏆']]},
+ {id:'p3', type:'q', lbl:'Seu dinheiro hoje', t:'Onde está a maior parte do seu dinheiro hoje?', hint:'Pense onde está a maior parte, não tudo.', o:[['Poupança ou banco grande','🏦'],['Renda fixa em corretora','📄'],['Ações e fundos no Brasil','📈'],['Já tenho parte no exterior','🌎']]},
+ {id:'p4', type:'q', lbl:'Quem decide', t:'Quem decide onde você investe?', o:[['Gerente do banco','👔'],['Assessor','🤝'],['Eu, pesquisando sozinho','🔎'],['Sigo dicas da internet','📱']],
+   fb:{'Gerente do banco':'Muita gente começa assim. Mais à frente você vai ver <b>quanto isso pesa</b> no seu diagnóstico.','Assessor':'Anotado. Vamos ver se essa orientação está <b>protegendo o seu patrimônio</b>.','Eu, pesquisando sozinho':'Autonomia é ótimo. O risco é decidir <b>sem um critério claro</b>.','Sigo dicas da internet':'Cuidado: <b>dica não conhece o seu perfil</b>.'}},
+ {id:'p5', type:'q', lbl:'Proteção', t:'Quanto do seu patrimônio está fora do Brasil?', hint:'Ações, ETFs, conta em dólar ou qualquer investimento fora do país.', o:[['Nada','0️⃣'],['Menos de 10%','🤏'],['10% a 30%','⚖️'],['Mais de 30%','🌐']]},
+ {id:'p7', type:'q', lbl:'Proteção', t:'Se o dólar subir 20% nos próximos 12 meses, o que acontece com o seu patrimônio?', o:[['Perco poder de compra','📉'],['Não sei dizer','🤷'],['Estou protegido','🛡️']]},
+ {id:'dolar', type:'dolar'},
+ {id:'p6', type:'q', lbl:'O que te preocupa', t:'O que mais te preocupa hoje?', hint:'Escolha a principal.', o:[['Risco Brasil e contas públicas','🇧🇷'],['Real perdendo valor','💸'],['Não saber se meus investimentos são bons','❓'],['Perder dinheiro na bolsa','🎢']]},
+ {id:'p8', type:'q', lbl:'Como você se sente', t:'Quando olha seus investimentos, você se sente:', o:[['Perdido com tantas opções','🌀'],['Inseguro','😬'],['Travado, com dinheiro parado','🧊'],['Confiante, mas quero melhorar','💪']],
+   fb:{'Perdido com tantas opções':'Isso é mais comum do que parece. Em geral <b>falta método, não informação</b>.','Inseguro':'Segurança vem de <b>entender o porquê</b> de cada ativo.','Travado, com dinheiro parado':'Dinheiro parado <b>também tem custo</b>.','Confiante, mas quero melhorar':'Ótimo. Vamos ver <b>onde dá para melhorar</b>.'}},
+ {id:'p9', type:'q', lbl:'O que te trava', t:'O que mais te impede de investir melhor?', o:[['Não sei quais ativos escolher','🧩'],['Falta de tempo para analisar','⏳'],['Medo de errar','😰'],['Não confio em quem me orienta','🙅']], confetti:true},
+ {id:'quebra', type:'quebra'},
+ {id:'demo', type:'demo'},
+ {id:'desejo', type:'q', lbl:'Onde você quer chegar', t:'Daqui a 5 anos, o que você quer que seja verdade sobre o seu patrimônio?', o:[['Ter uma parte protegida em dólar','💵'],['Não depender do gerente para decidir','🗝️'],['Saber por que tenho cada ativo','🎯'],['Estar protegido se o Brasil piorar','🛡️']]},
+ {id:'p10', type:'q', lbl:'Seu momento', t:'Quanto você tem investido hoje?', hint:'Fica só entre a gente. Serve para entender o seu momento.', o:[['Até R$ 10 mil','1'],['R$ 10 a 50 mil','2'],['R$ 50 a 200 mil','3'],['R$ 200 mil a 1 milhão','4'],['Acima de R$ 1 milhão','5']], num:true},
+ {id:'deps', type:'deps'},
+ {id:'p11', type:'q', lbl:'Última pergunta', t:'Se você recebesse hoje 5 ativos selecionados para o seu perfil, começaria a investir nesta semana?', o:[['Sim','✅'],['Sim, se eu entender o porquê de cada um','🧠']]},
+ {id:'analise', type:'analise'},
+ {id:'captura', type:'captura'},
+ {id:'raiox', type:'raiox'},
+ {id:'oferta', type:'oferta'}
+];
+
+var QUEBRA = {
+ 'Não sei quais ativos escolher':['🧩','Por isso eu não vou te dar uma lista com 300 opções.','São <strong>5 ativos</strong>, cada um com o motivo de estar ali, escolhidos a partir das suas respostas.'],
+ 'Falta de tempo para analisar':['⏳','Você não precisa analisar nada.','Essa parte eu e o time da Notorius já fizemos. Você recebe os 5 ativos e <strong>a tese de cada um num aplicativo</strong>, e lê em poucos minutos.'],
+ 'Medo de errar':['🧭','O medo de errar quase sempre vem de comprar sem entender o porquê.','Aqui cada ativo vem com <strong>a tese explicada em linguagem simples</strong>. E se você ainda não tem reserva de emergência, eu te mostro isso antes de qualquer ação.'],
+ 'Não confio em quem me orienta':['🤝','Faz sentido.','Gerente de banco costuma ter meta de produto para bater. Aqui não tem produto de banco para empurrar: você recebe os ativos e a tese de cada um, e <strong>compra na corretora que quiser</strong>.']
+};
+var DOLAR = {'Nada':[100,0,'0%'],'Menos de 10%':[94,6,'menos de 10%'],'10% a 30%':[80,20,'entre 10% e 30%'],'Mais de 30%':[62,38,'mais de 30%']};
+var P4T = {'Gerente do banco':'quem decide onde você investe é o gerente do banco','Assessor':'quem decide onde você investe é um assessor','Eu, pesquisando sozinho':'você decide tudo sozinho, pesquisando','Sigo dicas da internet':'suas decisões vêm de dicas da internet'};
+var P6T = {'Risco Brasil e contas públicas':'o risco Brasil','Real perdendo valor':'ver o real perdendo valor','Não saber se meus investimentos são bons':'não saber se seus investimentos são bons','Perder dinheiro na bolsa':'perder dinheiro na bolsa'};
+var DES = {'Ter uma parte protegida em dólar':'ter uma parte do patrimônio protegida em dólar','Não depender do gerente para decidir':'parar de depender do gerente para decidir','Saber por que tenho cada ativo':'saber por que você tem cada ativo','Estar protegido se o Brasil piorar':'estar protegido se o Brasil piorar'};
+var TITULO = {'Risco Brasil e contas públicas':'Seu patrimônio não precisa ficar refém do <span class="hl">risco Brasil</span>','Real perdendo valor':'Pare de deixar todo o seu dinheiro numa <span class="hl">moeda só</span>','Não saber se meus investimentos são bons':'Saiba quais ativos fazem sentido para o seu perfil hoje, <span class="hl">e por quê</span>','Perder dinheiro na bolsa':'Investir com <span class="hl">critério</span>, e não com palpite'};
+
+/* nota de proteção (0 a 100), só a partir das respostas */
+function nota(){
+  var p5={'Nada':0,'Menos de 10%':8,'10% a 30%':22,'Mais de 30%':32}[A.p5]||0;
+  var p7={'Perco poder de compra':0,'Não sei dizer':4,'Estou protegido':18}[A.p7]||0;
+  var p4={'Gerente do banco':4,'Sigo dicas da internet':2,'Assessor':10,'Eu, pesquisando sozinho':12}[A.p4]||0;
+  var p8={'Perdido com tantas opções':4,'Inseguro':6,'Travado, com dinheiro parado':6,'Confiante, mas quero melhorar':16}[A.p8]||0;
+  var p3={'Poupança ou banco grande':2,'Renda fixa em corretora':8,'Ações e fundos no Brasil':8,'Já tenho parte no exterior':16}[A.p3]||0;
+  return Math.min(100,6+p5+p7+p4+p8+p3);
+}
+
+/* perfil de investidor: vai escondido para o checkout no parâmetro sck */
+function perfilInv(){
+  var s=({'18 a 29':2,'30 a 39':1,'40 a 49':0,'50+':-1}[A.p2]||0)
+   +({'Poupança ou banco grande':-2,'Renda fixa em corretora':-1,'Ações e fundos no Brasil':1,'Já tenho parte no exterior':2}[A.p3]||0)
+   +({'Gerente do banco':-1,'Assessor':0,'Eu, pesquisando sozinho':1,'Sigo dicas da internet':1}[A.p4]||0)
+   +({'Perder dinheiro na bolsa':-2,'Real perdendo valor':1}[A.p6]||0)
+   +({'Perdido com tantas opções':-1,'Inseguro':-1,'Confiante, mas quero melhorar':2}[A.p8]||0)
+   +({'Medo de errar':-2}[A.p9]||0);
+  return s<=-2?'conservador':s>=3?'arrojado':'moderado';
+}
+
+/* ============ PIXEL E EVENTOS ============ */
+var QS = new URLSearchParams(location.search);
+var PREV = QS.get('preview') === '1';   // ?preview=1&step=N abre direto numa tela, sem Pixel e sem salvar nada
+(function(){
+  if(!CONFIG.pixelId || PREV){ window.fbq = function(){}; return; }
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', CONFIG.pixelId);
+})();
+function evt(nome,dados){
+  var id=nome+'.'+Date.now()+'.'+Math.random().toString(36).slice(2,10);
+  try{ fbq('track',nome,dados||{},{eventID:id}); }catch(e){}
+  return id;
+}
+function custom(nome,dados){ try{ fbq('trackCustom',nome,dados||{}); }catch(e){} }
+evt('PageView');
+
+/* ============ ESTADO ============ */
+var KEY = 'ntrQuiz_' + CONFIG.variante;
+var A = {}, cur = 0, lead = {};
+if(PREV){ cur = Math.max(0, parseInt(QS.get('step'),10)||0); }
+else { try{ var sv = JSON.parse(sessionStorage.getItem(KEY)||'null'); if(sv){A=sv.A||{};cur=sv.c||0;lead=sv.l||{};} }catch(e){} }
+function save(){ if(PREV) return; try{sessionStorage.setItem(KEY,JSON.stringify({A:A,c:cur,l:lead}));}catch(e){} }
+/* parâmetros de entrada (UTMs, fbclid, src...) guardados durante a sessão */
+var PARAMS = (function(){
+  var p = {}; try{ p = JSON.parse(sessionStorage.getItem(KEY+'_params')||'{}'); }catch(e){}
+  QS.forEach(function(v,k){ if(['preview','step'].indexOf(k)<0) p[k]=v; });
+  try{ sessionStorage.setItem(KEY+'_params',JSON.stringify(p)); }catch(e){}
+  return p;
+})();
+var $ = function(s,r){return (r||document).querySelector(s)};
+var stage = $('#stage'), sticky = $('#sticky');
+var esc = function(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML};
+var md = function(t){ return esc(t).replace(/\*([^*]+)\*/g,'<span class="hl">$1</span>'); };
+var img = function(p){ return /^https?:/.test(p) ? p : CONFIG.base + p; };
+$('#logo').src = img(CONFIG.logo);
+
+function skip(i){ return S[i] && ((S[i].type==='deps' && !CONFIG.depoimentos.length) || (S[i].id==='p3' && A._p3capa && A.p3)); }
+var lockNext=false;
+function next(){ if(lockNext) return; lockNext=true; setTimeout(function(){lockNext=false;},350);
+  var i=cur+1; while(skip(i)) i++; cur=i; render(); save(); window.scrollTo({top:0,behavior:'smooth'}); }
+var pend=null;
+
+function render(){
+  var s=S[cur];
+  sticky.classList.remove('on'); sticky.innerHTML='';
+  var el=document.createElement('div'); el.className='screen'+(s.type==='hero'?' heroscr':''); el.innerHTML=VIEWS[s.type](s);
+  clearTimeout(pend);
+  var olds=[].slice.call(stage.children);
+  var show=function(){ after(s,el); };
+  if(olds.length){ olds.forEach(function(o){ o.classList.add('out'); }); pend=setTimeout(function(){ stage.innerHTML=''; stage.appendChild(el); show(); },200); }
+  else { stage.appendChild(el); show(); }
+  var bar=$('#bar'); bar.classList.toggle('on', cur>0);
+  var last=S.length-1; bar.firstChild.style.width = Math.round(Math.max(4, cur/(last)*100))+'%';
+}
+
+function opts(s){
+  var two=s.big, h='<div class="opts'+(two?' two':'')+'">';
+  s.o.forEach(function(o,k){
+    var ic = s.num ? '<span style="font-family:Archivo;font-weight:800;font-size:16px;color:var(--lime)">'+o[1]+'</span>' : o[1];
+    h+='<button class="opt'+(two?' big':'')+'" style="animation-delay:'+(80+k*60)+'ms" data-v="'+esc(o[0])+'"><span class="ic">'+ic+'</span><span class="tx">'+esc(o[0])+'</span><span class="ck"></span></button>';
+  });
+  return h+'</div><div class="fbx"></div>';
+}
+
+/* ============ CAPA: mockup do app ============ */
+function mockupHtml(){
+  function row(i,ic,st,sp,up,pc){
+   return '<div class="am-row" style="animation-delay:'+(350+i*170)+'ms"><span class="am-ic"><i style="background:'+ic+'"></i></span>'+
+    '<span class="am-nm"><b style="width:'+(55+((i*17)%35))+'%"></b><span>'+st+'</span></span>'+
+    '<svg class="am-sp" viewBox="0 0 44 20"><path d="'+sp+'" stroke="'+(up?'#B5EB2A':'#F06A50')+'" style="animation-delay:'+(500+i*170)+'ms"/></svg>'+
+    '<span class="am-pr"><b></b><span class="'+(up?'up':'dn')+'">'+(up?'▲ ':'▼ ')+pc+'</span></span></div>';
+  }
+  return '<div class="amwrap"><div class="appmock"><span class="nt"></span>'+
+   '<img class="am-logo" src="'+img(CONFIG.logo)+'" alt="">'+
+   '<div class="am-live"><i></i><div><b>Mentoria ao vivo · Carteira Global</b><span>Bônus da sua compra</span></div></div>'+
+   '<div class="am-chip">Perfil <em>Moderado</em></div>'+
+   '<div class="am-h">Sua carteira</div><div class="am-s">As escolhas do Felipe pro seu perfil, neste mês.</div>'+
+   row(0,'#173a8a','Comprar','M1 10 L5 13 L8 6 L11 9 L14 4 L18 8 L22 7 L26 11 L30 10 L34 13 L38 12 L43 14',false,'0,52%')+
+   row(1,'#d9d9d9','Comprar','M1 6 L4 9 L7 5 L10 8 L13 6 L17 7 L21 10 L25 9 L29 13 L33 12 L37 15 L43 13',false,'0,18%')+
+   row(2,'#1d8fd1','Comprar','M1 16 L5 12 L9 10 L13 7 L17 8 L21 5 L25 6 L29 4 L33 6 L37 5 L43 6',true,'1,20%')+
+   row(3,'#bdbdbd','Na carteira','M1 4 L4 12 L8 15 L12 14 L16 15 L20 13 L24 14 L28 12 L32 12 L36 11 L43 10',false,'1,30%')+
+   row(4,'#7a7a7a','Na carteira','M1 15 L4 8 L8 10 L12 6 L16 7 L20 5 L24 6 L28 4 L32 5 L36 4 L43 4',true,'0,32%')+
+   '<div class="am-scan"></div></div>'+
+   '<div class="am-lock">🔒 Seus 5 ativos saem das suas respostas</div>'+
+   '<div class="badge"><img src="'+img(CONFIG.fotoFelipe)+'" alt=""><div><b>Felipe Guimarães</b><span>Analista CNPI</span></div></div>'+
+   '</div>';
+}
+
+/* ============ VIEWS ============ */
+var VIEWS = {
+ hero:function(s){
+  var c=CAPA, midia='';
+  if(c.midia==='mockup') midia=mockupHtml();
+  else if(c.midia==='video'&&c.video) midia='<div class="capa-media '+(c.imagem_tam||'grande')+'"><video src="'+esc(c.video)+'" autoplay muted loop playsinline></video></div>';
+  else if(c.imagem) midia='<div class="capa-media '+(c.imagem_tam||'grande')+'"><img src="'+esc(c.imagem)+'" alt=""></div>';
+  var h=midia+(c.prova?'<div class="lbl"'+(midia?' style="margin-top:14px"':'')+'>'+esc(c.prova)+'</div>':'')+
+   (c.titulo?'<h1>'+md(c.titulo)+'</h1>':'')+(c.subtitulo?'<p class="sub">'+md(c.subtitulo)+'</p>':'');
+  if(c.modo==='pergunta'&&c.opcoes&&c.opcoes.length){
+   h+=(c.pergunta?'<p class="capa-q">'+md(c.pergunta)+'</p>':'')+'<div class="opts capa-opts'+(c.animar?' anim':'')+'">';
+   c.opcoes.forEach(function(o,k){ h+='<button class="opt" style="animation-delay:'+(120+k*90)+'ms" data-v="'+esc(o.texto)+'"><span class="ic">'+esc(o.emoji||'')+'</span><span class="tx">'+esc(o.texto)+'</span><span class="ck"></span></button>'; });
+   h+='</div>';
+  } else h+='<div class="stk-sp"></div>';
+  return h+(c.nota?'<p class="fine">'+md(c.nota)+'</p>':'');
+ },
+ q:function(s){
+  return '<div class="lbl">'+s.lbl+'</div><h2>'+s.t+'</h2>'+(s.hint?'<p class="hint">'+s.hint+'</p>':'')+opts(s);
+ },
+ dolar:function(){
+  var p5=A.p5||'Nada', d=DOLAR[p5]||DOLAR['Nada'], baixo=(p5==='Nada'||p5==='Menos de 10%');
+  var txt = baixo
+   ? 'Você me disse que tem <strong>'+d[2]+'</strong> do seu patrimônio fora do Brasil. Na prática, tudo o que você construiu depende de uma moeda só e de um país só. Quando o real perde valor, seu patrimônio perde junto, mesmo que o número na tela continue igual.'
+   : 'Você já tem <strong>'+d[2]+'</strong> fora do Brasil, e isso te coloca na frente da maioria. A pergunta agora é outra: <strong>os ativos que você tem são os certos para o seu perfil?</strong>';
+  return '<div class="lbl">Olha isso</div><h2>'+(baixo?'Seu patrimônio está <span class="hl">preso a um país só</span>':'Você já deu o <span class="hl">primeiro passo</span>')+'</h2>'+
+   '<div class="panel"><div class="legend"><span>🇧🇷 Brasil</span><span>Exterior 🌎</span></div>'+
+   '<div class="split"><div class="br" data-w="'+d[0]+'">'+d[0]+'%</div><div class="ex" data-w="'+d[1]+'"'+(d[1]?'':' style="padding:0"')+'>'+(d[1]?d[1]+'%':'')+'</div></div>'+
+   '<div class="note">Estimativa visual a partir da sua resposta.</div></div>'+
+   '<p class="quote">'+txt+'</p><button class="btn pulse" data-next>Continuar</button>';
+ },
+ quebra:function(){
+  var q=QUEBRA[A.p9]||QUEBRA['Não sei quais ativos escolher'];
+  return '<div class="bigic">'+q[0]+'</div><div class="lbl">Sobre o que te trava</div><h2>'+q[1]+'</h2><p class="quote">'+q[2]+'</p>'+
+   '<div class="author"><img src="'+img(CONFIG.fotoFelipe)+'" alt=""><div><b>Felipe Guimarães</b><span>Analista CNPI</span></div></div><button class="btn pulse" data-next>Continuar</button>';
+ },
+ demo:function(){
+  return '<div class="lbl">Você está na metade</div><h2>É assim que cada ativo aparece <span class="hl">no seu app</span></h2>'+
+   '<p class="sub">Toque para abrir um exemplo.</p>'+
+   '<div class="ad" id="demo"><span class="tg">Exemplo ilustrativo</span><div class="scan"></div>'+
+   '<div class="ad-top"><span class="am-ic"><i style="background:#173a8a"></i></span><div><div class="ad-tk">XXXX11</div><div class="ad-nm"></div></div></div>'+
+   '<div class="ad-px">R$ <span>53,86</span></div>'+
+   '<svg class="ad-ch" viewBox="0 0 300 84" preserveAspectRatio="none" width="100%"><path d="M0 40 L12 46 L22 30 L34 32 L44 58 L56 56 L66 70 L78 72 L86 52 L98 36 L108 10 L116 4 L126 28 L136 42 L148 36 L158 20 L170 16 L182 18 L194 30 L204 40 L214 44 L224 38 L236 46 L246 50 L258 60 L270 62 L282 66 L292 56 L300 56"/></svg>'+
+   '<div class="ad-teto"><b>Pode comprar até R$ <span>64,00</span></b><p>Enquanto ficar abaixo do preço teto, o status é Comprar.</p><div class="ad-sl"><i></i></div></div>'+
+   '<div class="sec"><small>Em poucas palavras</small><p>O que a empresa faz, explicado de um jeito simples.</p></div>'+
+   '<div class="sec"><small>Por que está aqui</small><p>A tese: o motivo de esse ativo fazer sentido para o seu perfil no momento atual.</p></div>'+
+   '<div class="sec"><small>Análise de Felipe Guimarães · CNPI</small><p>Sem promessa de retorno. Se faltar reserva de emergência, ela vem primeiro.</p></div></div>'+
+   '<div class="stk-sp"></div>'+
+   '<div id="after" style="display:none"><p class="hint" style="margin-top:18px;color:var(--ink2);font-weight:600">Isso te ajudaria a decidir?</p>'+
+   '<div class="opts"><button class="btn pulse" data-d="Sim" style="margin-top:4px">🔥 Sim, com certeza! 🔥</button></div></div>';
+ },
+ deps:function(){
+  var h='<div class="lbl">Quem já está dentro</div><h2>O que dizem as pessoas que receberam ações selecionadas <span class="hl">para o perfil delas</span></h2>'+
+   '<p class="hint">Mensagens reais, com dados pessoais ocultados. Arraste para o lado.</p><div class="car" id="car">';
+  CONFIG.depoimentos.forEach(function(src){ h+='<div class="cd"><img src="'+img(src)+'" alt="Depoimento de cliente da Notorius" loading="lazy"></div>'; });
+  h+='</div><div class="dots" id="dots">'; CONFIG.depoimentos.forEach(function(_,i){ h+='<i'+(i?'':' class="on"')+'></i>'; });
+  return h+'</div><button class="btn pulse" data-next>Continuar</button>';
+ },
+ analise:function(){
+  return '<div class="lbl">Analisando</div><h2>Montando o seu <span class="hl">Raio-X</span></h2>'+
+   '<div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="66" stroke="rgba(242,246,238,.1)" stroke-width="10" fill="none"/><circle id="arc" cx="75" cy="75" r="66" stroke="#A8E63A" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="414.7"/></svg><div class="pct" id="pct">0%</div></div>'+
+   '<ul class="checks"><li><i></i>Medindo sua exposição ao Brasil</li><li><i></i>Identificando o que está travando seus investimentos</li><li><i></i>Calculando sua nota de proteção</li></ul>';
+ },
+ captura:function(){
+  return '<div class="lbl">Seu Raio-X está pronto</div><h2>Deixe seu nome e WhatsApp e o <span class="hl">Raio-X abre agora</span></h2>'+
+   '<div class="locked"><div class="blurbox">'+raioxBody(true)+'</div><div class="lockmsg"><span>🔒 Bloqueado</span></div></div>'+
+   '<form id="cap" novalidate style="margin-top:18px"><div class="field"><input id="nome" autocomplete="given-name" placeholder="Seu nome" value="'+esc(lead.nome||'')+'"></div>'+
+   '<div class="field"><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Seu WhatsApp com DDD" value="'+esc(lead.telRaw||'')+'"></div>'+
+   '<button class="btn pulse" type="submit">Abrir meu Raio-X</button>'+
+   '<div class="fine lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Seus dados ficam protegidos. Nada de spam.</div></form>';
+ },
+ raiox:function(){
+  var nome=(lead.nome||'').split(' ')[0];
+  return '<div class="lbl">'+(nome?esc(nome)+', este é o seu Raio-X':'Este é o seu Raio-X')+'</div><h2>Sua nota de <span class="hl">proteção do patrimônio</span></h2><div>'+raioxBody(false)+'</div>'+
+   '<div class="stk-sp"></div>';
+ },
+ oferta:function(){
+  var nome = (lead.nome||'').split(' ')[0];
+  var t = TITULO[A.p6] || TITULO['Não saber se meus investimentos são bons'];
+  return '<div class="lbl">'+(nome?esc(nome)+', seu próximo passo':'Seu próximo passo')+'</div><h1>'+t+'</h1>'+
+   '<p class="sub">Receba <b style="color:var(--ink)">5 ativos escolhidos para o seu perfil</b>, com a tese de cada um, dentro de um aplicativo.</p>'+
+   ofertaCard()+
+   '<div class="box"><h3>Como funciona</h3><div class="flow"><div><span>💳</span>Você garante o acesso</div><em>→</em><div><span>💬</span>Diagnóstico de 3 min no WhatsApp</div><em>→</em><div><span>📲</span>Seus 5 ativos no app</div></div></div>'+
+   (CONFIG.carteiras.length?'<div class="box"><h3>Carteiras de clientes da consultoria Notorius</h3><p class="hint" style="text-align:left;margin:0">Quatro clientes, quatro profissões, o mesmo método.</p><div class="carts">'+CONFIG.carteiras.map(function(c){return '<img src="'+img(c)+'" alt="Evolução da carteira de cliente" loading="lazy">';}).join('')+'</div><p class="proofnote" style="text-align:left">Resultados individuais em 12 meses, até 08/01/2026, com autorização. Rentabilidade passada não é garantia de rentabilidade futura.</p></div>':'')+
+   (CONFIG.garantia?'<p class="fine" style="font-size:13.5px;color:var(--ink2)">🛡️ '+CONFIG.garantia+'</p>':'')+
+   '<div class="author"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI · Cofundador da Notorius Wealth</span></div></div>'+
+   '<div class="faq"><details><summary>Os 5 ativos são uma carteira?</summary><p>Não. São ativos que a Notorius considera interessantes para o seu perfil no momento atual. Não há percentual de alocação.</p></details>'+
+   '<details><summary>Como eu recebo?</summary><p>Depois da compra, você responde um diagnóstico de 3 minutos pelo WhatsApp e recebe os 5 ativos, com a tese de cada um, no aplicativo.</p></details>'+
+   '<details><summary>Tem atualização depois?</summary><p>Não. A entrega é única. O acompanhamento mensal, com o que comprar, manter ou vender, acontece na Notorius Top Picks.</p></details>'+
+   '<details><summary>Preciso ter conta no exterior?</summary><p>Não para começar. O diagnóstico considera onde você quer investir agora, e o Workshop Investidor Global mostra o passo a passo se você quiser ir para fora.</p></details></div>'+
+   '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'Rentabilidade passada não é garantia de rentabilidade futura.</div><div style="height:90px"></div>';
+ }
+};
+
+function ofertaCard(){
+  var ck=function(t){ return '<li><span class="ok">✓</span><span>'+t+'</span></li>'; };
+  var bn=function(t,d){ return '<li><span class="gift">🎁</span><span><b>'+t+'</b>'+(d?'<em>'+d+'</em>':'')+'</span></li>'; };
+  return '<div class="oc"><span class="oc-tag">🔥 Oferta especial</span>'+
+   '<h3 class="oc-t">'+esc(CONFIG.produto)+'</h3><p class="oc-s">Os 5 ativos do seu perfil, dentro do app</p>'+
+   '<ul class="oc-l">'+ck('5 ativos escolhidos para o seu perfil')+ck('A tese de cada ativo, em linguagem simples')+ck('Preço teto: até quanto vale pagar em cada ação')+ck('Reserva de emergência primeiro, se ainda faltar')+ck('Tudo no aplicativo, com entrega pelo WhatsApp')+'</ul>'+
+   '<div class="oc-b">Bônus exclusivos</div>'+
+   '<ul class="oc-l bon">'+bn('Aula Investidor Global: como dolarizar o seu patrimônio','A aula completa do Felipe, com o passo a passo para investir no exterior')+bn('Mentoria ao vivo com o Felipe','Para tirar suas dúvidas direto com ele')+'</ul>'+
+   (CONFIG.preco?'<div class="oc-p">'+(CONFIG.precoDe?'<s>De '+CONFIG.precoDe+' por apenas</s>':'<small>Pagamento único</small>')+'<b>'+CONFIG.preco.replace('R$ ','<i>R$</i>')+'</b></div>':'')+
+   '<a class="btn pulse buy-in" href="#">Quero meus 5 ativos</a>'+
+   '<p class="oc-safe">🔒 Compra segura pela Kiwify</p></div>';
+}
+
+function raioxBody(locked){
+  var n = locked ? 47 : nota();
+  var vd = n<40?['Patrimônio exposto','bad']: n<70?['Proteção parcial','mid']:['Bem protegido, dá para melhorar','good'];
+  var ex={'Nada':['Muito alta','bad',96],'Menos de 10%':['Alta','bad',82],'10% a 30%':['Moderada','mid',55],'Mais de 30%':['Baixa','good',28]}[A.p5]||['Alta','bad',82];
+  var dp={'Gerente do banco':['Alta','bad',85],'Sigo dicas da internet':['Alta','bad',80],'Assessor':['Média','mid',55],'Eu, pesquisando sozinho':['Baixa','good',25]}[A.p4]||['Média','mid',55];
+  var cl={'Perdido com tantas opções':['Baixa','bad',22],'Inseguro':['Baixa','bad',30],'Travado, com dinheiro parado':['Média','mid',50],'Confiante, mas quero melhorar':['Boa','good',75]}[A.p8]||['Média','mid',50];
+  var col={bad:'var(--red)',mid:'var(--amber)',good:'var(--lime)'};
+  function card(lb,v,d){return '<div class="ic3" style="animation-delay:'+d+'ms"><div class="rw"><span class="lb">'+lb+'</span><span class="lv '+v[1]+'">'+v[0]+'</span></div><div class="meter"><i style="background:'+col[v[1]]+'" data-w="'+v[2]+'"></i></div></div>';}
+  var arcLen=Math.PI*80;
+  return '<div class="score"><svg width="190" height="105" viewBox="0 0 190 105"><path d="M15 95 A80 80 0 0 1 175 95" stroke="rgba(242,246,238,.1)" stroke-width="14" fill="none" stroke-linecap="round"/>'+
+   '<path class="gauge" d="M15 95 A80 80 0 0 1 175 95" stroke="'+col[vd[1]]+'" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="'+arcLen+'" stroke-dashoffset="'+(locked?arcLen*(1-n/100):arcLen)+'" data-off="'+(arcLen*(1-n/100))+'" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"/></svg>'+
+   '<div class="v"><span class="num" data-n="'+n+'">'+(locked?n:0)+'</span><small>/100</small></div></div>'+
+   '<div class="verdict lv '+vd[1]+'">'+vd[0]+'</div>'+
+   '<div class="ind">'+card('Exposição ao Brasil',ex,200)+card('Dependência de terceiros',dp,350)+card('Clareza nas decisões',cl,500)+'</div>'+
+   (locked?'':'<div class="diag ic3" style="animation-delay:700ms"><span class="tag">Seu diagnóstico</span>'+
+   '<p>Você tem <b>'+((DOLAR[A.p5]||DOLAR['Nada'])[2])+'</b> do seu patrimônio fora do Brasil, '+(P4T[A.p4]||'')+' e sua maior preocupação hoje é <b>'+(P6T[A.p6]||'')+'</b>.</p>'+
+   '<p>Você me disse que quer <b>'+(DES[A.desejo]||'')+'</b>. Para chegar lá, o primeiro passo é saber quais ativos fazem sentido para o seu perfil neste momento, e por quê.</p></div>');
+}
+
+/* ============ INTERAÇÕES ============ */
+function after(s,el){
+  el.querySelectorAll('[data-next]').forEach(function(b){ b.onclick=function(){ next(); }; });
+  if(s.type==='hero'){
+    if(!el.querySelector('.capa-opts')) fixo('<button class="btn pulse" id="start">'+esc(CAPA.botao||'Fazer meu Raio-X agora')+'</button>');
+    var st0=sticky.querySelector('#start');
+    if(st0) st0.onclick=function(ev){ fx(this,ev); custom('QuizInicio'); next(); };
+    el.querySelectorAll('.capa-opts .opt').forEach(function(b){ b.onclick=function(ev){
+      var box=b.parentNode; if(box.dataset.lock) return; box.dataset.lock=1; b.classList.add('sel'); fx(b,ev);
+      A.abertura=b.dataset.v;
+      var p3=S.filter(function(x){return x.id==='p3';})[0];
+      if(p3 && p3.o.some(function(o){return o[0]===b.dataset.v;})){ A.p3=b.dataset.v; A._p3capa=1; }
+      save(); custom('QuizInicio',{resposta:b.dataset.v}); setTimeout(next,420); }; });
+  }
+  if(s.type==='q') el.querySelectorAll('.opt').forEach(function(b){ b.onclick=function(ev){ pick(s,b,ev,el); }; });
+  if(s.type==='dolar') setTimeout(function(){ el.querySelectorAll('.split div').forEach(function(d){ d.style.width=d.dataset.w+'%'; }); },250);
+  if(s.type==='demo') demo(el);
+  if(s.type==='deps') carousel(el);
+  if(s.type==='raiox'){ setTimeout(function(){ animateScore(el); },300); setTimeout(confetti,400);
+    fixo('<button class="btn pulse" id="resolver">Ver como resolver isso</button>'); sticky.querySelector('#resolver').onclick=function(ev){ fx(this,ev); next(); }; }
+  if(s.type==='captura') setTimeout(function(){ el.querySelectorAll('.meter i').forEach(function(d){ d.style.width=d.dataset.w+'%'; }); },100);
+  if(s.type==='analise') analyse(el);
+  if(s.type==='captura') capture(el);
+  if(s.type==='oferta') offer();
+}
+
+/* botão fixo no rodapé da tela */
+function fixo(html){ sticky.innerHTML=html; sticky.classList.add('on'); }
+
+function fx(b,ev){
+  var r=b.getBoundingClientRect(), x=(ev.clientX||r.left+r.width/2)-r.left, y=(ev.clientY||r.top+r.height/2)-r.top;
+  var rp=document.createElement('span'); rp.className='ripple'; var sz=Math.max(r.width,r.height); rp.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(x-sz/2)+'px;top:'+(y-sz/2)+'px'; b.appendChild(rp);
+  if(navigator.vibrate) try{navigator.vibrate(12)}catch(e){}
+}
+
+function pick(s,b,ev,el){
+  var box=b.parentNode; if(box.dataset.lock) return; box.dataset.lock=1;
+  box.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')});
+  b.classList.add('sel'); A[s.id]=b.dataset.v; save(); fx(b,ev);
+  custom('QuizResposta',{pergunta:s.id,resposta:b.dataset.v});
+  if(s.confetti) setTimeout(confetti,150);
+  var f = s.fb && s.fb[b.dataset.v];
+  var at=cur, go=function(){ if(cur===at) next(); };
+  if(f){ el.querySelector('.fbx').innerHTML='<div class="fb">'+f+'</div>'; setTimeout(go,1700); }
+  else setTimeout(go,420);
+}
+
+function demo(el){
+  var d=el.querySelector('#demo'), af=el.querySelector('#after'), sp=el.querySelector('.stk-sp');
+  fixo('<button class="btn pulse" id="reveal">Abrir o exemplo</button>');
+  var r=sticky.querySelector('#reveal');
+  r.onclick=function(ev){ fx(r,ev); d.classList.add('scanning'); r.disabled=true; r.textContent='Abrindo...';
+    d.scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(function(){ d.classList.add('open'); sticky.classList.remove('on'); sticky.innerHTML=''; if(sp) sp.style.display='none'; af.style.display='block';
+      setTimeout(function(){ var b=af.querySelector('[data-d]'); if(b) b.scrollIntoView({behavior:'smooth',block:'center'}); },450); },900); };
+  af.querySelectorAll('[data-d]').forEach(function(b){ b.onclick=function(ev){ if(af.dataset.lock) return; af.dataset.lock=1; b.classList.add('sel'); fx(b,ev); A.demo=b.dataset.d; save(); setTimeout(next,420); }; });
+}
+
+function carousel(el){
+  var c=el.querySelector('#car'), dots=el.querySelectorAll('#dots i'), n=dots.length, i=0, user=false;
+  function mark(){ var w=c.firstChild.getBoundingClientRect().width+12; i=Math.round(c.scrollLeft/w); dots.forEach(function(d,k){d.classList.toggle('on',k===i);}); }
+  c.addEventListener('scroll',mark,{passive:true});
+  c.addEventListener('touchstart',function(){user=true;},{passive:true});
+  var t=setInterval(function(){ if(!document.body.contains(c)){clearInterval(t);return;} if(user) return;
+    var w=c.firstChild.getBoundingClientRect().width+12; i=(i+1)%n; c.scrollTo({left:i*w,behavior:'smooth'}); },3200);
+}
+
+function animateScore(el){
+  var g=el.querySelector('.gauge'), num=el.querySelector('.num'), n=+num.dataset.n, t0=null;
+  g.style.strokeDashoffset=g.dataset.off;
+  function f(t){ if(!t0) t0=t; var k=Math.min(1,(t-t0)/1400); num.textContent=Math.round(n*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(f); }
+  requestAnimationFrame(f);
+  setTimeout(function(){ el.querySelectorAll('.meter i').forEach(function(d){ d.style.width=d.dataset.w+'%'; }); },600);
+}
+
+function toast(t){ var el=$('#toast'); el.textContent=t; el.classList.add('on'); setTimeout(function(){el.classList.remove('on')},1600); }
+
+function confetti(){
+  var cols=['#A8E63A','#C5F26F','#F2F6EE','#E8A33A','#6FBF4A'];
+  for(var i=0;i<46;i++){ var c=document.createElement('i'); c.className='cf';
+    c.style.left=Math.random()*100+'vw'; c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(1.6+Math.random()*1.4)+'s'; c.style.animationDelay=(Math.random()*.3)+'s';
+    c.style.borderRadius=Math.random()>.5?'50%':'2px'; document.body.appendChild(c);
+    (function(c){setTimeout(function(){c.remove()},3400)})(c); }
+}
+
+function analyse(el){
+  var arc=el.querySelector('#arc'), pct=el.querySelector('#pct'), lis=el.querySelectorAll('.checks li'), t0=null, dur=4200;
+  lis[0].classList.add('run');
+  function f(t){ if(!t0) t0=t; var k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,2.2), v=Math.round(e*100);
+    arc.style.strokeDashoffset = 414.7*(1-e); pct.textContent=v+'%';
+    lis.forEach(function(li,i){ var lim=[34,68,99][i]; if(v>=lim){li.classList.remove('run');li.classList.add('on'); if(lis[i+1]&&!lis[i+1].classList.contains('on')) lis[i+1].classList.add('run');} });
+    if(k<1) requestAnimationFrame(f); else setTimeout(next,500); }
+  requestAnimationFrame(f);
+}
+
+function maskTel(v){ v=v.replace(/\D/g,'').slice(0,11); if(v.length>6) return '('+v.slice(0,2)+') '+v.slice(2,v.length-4)+'-'+v.slice(-4); if(v.length>2) return '('+v.slice(0,2)+') '+v.slice(2); return v.length?'('+v:''; }
+function capture(el){
+  var f=el.querySelector('#cap'), n=el.querySelector('#nome'), t=el.querySelector('#tel');
+  t.addEventListener('input',function(){ t.value=maskTel(t.value); });
+  f.onsubmit=function(e){ e.preventDefault();
+    var nome=n.value.trim(), dig=t.value.replace(/\D/g,'');
+    n.classList.toggle('err', nome.length<2); t.classList.toggle('err', dig.length<10);
+    if(nome.length<2||dig.length<10){ toast('Confira seu nome e WhatsApp'); return; }
+    lead={nome:nome, telRaw:t.value, tel:'55'+dig}; save();
+    var id=evt('Lead',{content_name:'Quiz 5 ativos',content_category:'quiz'});
+    if(CONFIG.leadWebhook && !PREV){
+      /* text/plain evita bloqueio de CORS na maioria dos webhooks (Make, Zapier, n8n, planilha); o corpo é JSON */
+      try{ fetch(CONFIG.leadWebhook,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({
+        pagina:'quiz-5-ativos', variante:CONFIG.variante, nome:nome, telefone:lead.tel, perfil:perfilInv(), nota:nota(), respostas:A, event_id:id, url:location.href,
+        utm_source:PARAMS.utm_source||null,utm_medium:PARAMS.utm_medium||null,utm_campaign:PARAMS.utm_campaign||null,utm_content:PARAMS.utm_content||null,utm_term:PARAMS.utm_term||null,fbclid:PARAMS.fbclid||null})}).catch(function(){}); }catch(e){}
+    }
+    next();
+  };
+}
+
+function offer(){
+  evt('ViewContent',{content_name:'Oferta quiz 5 ativos'});
+  sticky.innerHTML='<a class="btn pulse" id="buy" href="#">Quero meus 5 ativos</a>'; sticky.classList.add('on');
+  var go=function(e){ e.preventDefault();
+    evt('InitiateCheckout',{content_name:'Quiz 5 ativos',value:CONFIG.valor,currency:'BRL'});
+    if(!CONFIG.checkout){ toast('Checkout em configuração'); return; }
+    var u=new URL(CONFIG.checkout);
+    Object.keys(PARAMS).forEach(function(k){ if(!u.searchParams.has(k)) u.searchParams.set(k,PARAMS[k]); });
+    if(!u.searchParams.has('src')) u.searchParams.set('src',CONFIG.variante);
+    if(lead.nome) u.searchParams.set('name',lead.nome); if(lead.tel) u.searchParams.set('phone',lead.tel);
+    var sck=u.searchParams.get('sck'); u.searchParams.set('sck',(sck?sck+'.':'')+'perfil_'+perfilInv());
+    location.href=u.toString();
+  };
+  $('#buy').onclick=go;
+  document.querySelectorAll('.buy-in').forEach(function(b){ b.onclick=go; });
+}
+
+if(!S[cur]) cur=0;
+if(S[cur].type==='analise' && !PREV) cur++;
+render();
+</script>
+</body>
+</html>
