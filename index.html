@@ -320,9 +320,9 @@ h2{font-size:clamp(23px,6.2vw,29px)}
 var CONFIG = {
   variante: 'variante_b',   // vai no "src" do checkout quando o link do anúncio não traz src, para separar as vendas deste teste
   produto: 'MPI · Meu Próximo Investimento',
-  preco: 'R$ 29,90',        // vazio = esconde o bloco de preço
-  precoDe: '',              // ex.: 'R$ 97' (opcional)
-  valor: 29.90,             // mesmo preço em número, para o evento de checkout do Pixel
+  preco: 'R$ 19,97',        // vazio = esconde o bloco de preço
+  precoDe: 'R$ 39,90',      // preço "de" da ancoragem. Vazio = mostra só "Pagamento único"
+  valor: 19.97,             // mesmo preço em número, para o evento de checkout do Pixel
   checkout: 'https://pay.kiwify.com.br/8Vc1RXI',   // mesmo checkout do quiz original. UTMs, nome e WhatsApp são repassados
   garantia: '',             // ex.: '7 dias de garantia: se não fizer sentido, você pede o reembolso.' (vazio = não mostra)
 
@@ -336,12 +336,13 @@ var CONFIG = {
   depoimentos: ['/quiz/dep-carlla.jpg','/quiz/dep-marco.jpg','/quiz/dep-grupo.jpg','/quiz/dep-fernando.jpg','/quiz/dep-joao.jpg'],
   carteiras: ['/quiz/cart-1.jpg','/quiz/cart-2.jpg'],
 
-  // Página de resultado (abre com ?r=1 no fim do link). Vídeo aceita link do YouTube, Vimeo (link de embed) ou arquivo .mp4
-  ferramentaTitulo: 'Sua ferramenta de bônus',
-  ferramentaTexto: 'Assista ao vídeo e veja como usar a ferramenta.',
-  ferramentaVideo: '',      // vazio = mostra "Vídeo em breve"
-  ferramentaUrl: '',        // link da ferramenta. Vazio = o botão avisa que o link está em configuração
-  ferramentaBotao: 'Pegar o link da ferramenta',
+  // Bônus: aparecem na oferta e na página de obrigado (?r=1 no fim do link, é a página que a Kiwify abre depois do pagamento).
+  // url vazio = o botão avisa que o link está em configuração. beneficios (lista de frases) e video (YouTube, embed do Vimeo ou .mp4) são opcionais.
+  // Os mesmos links precisam estar em painel/painel.gs (BONUS) para irem no e-mail.
+  bonus: [
+    {titulo:'Conta na Kraken com benefícios', texto:'Seu link da Kraken, com benefícios para quem chega pela Notorius.', beneficios:[], video:'', url:'', botao:'Abrir minha conta na Kraken'},
+    {titulo:'Comunidade Investidor Caixa Grossa', texto:'Seu acesso à comunidade Investidor Caixa Grossa.', beneficios:[], video:'', url:'', botao:'Entrar na comunidade'}
+  ],
 
   avisoLegal: ''            // texto do aviso legal da Notorius (no original está sem preencher). Vazio = mostra só a linha de rentabilidade passada
 };
@@ -604,12 +605,13 @@ var VIEWS = {
    '<ul class="checks"><li><i></i>Medindo sua exposição ao Brasil</li><li><i></i>Identificando o que está travando seus investimentos</li><li><i></i>Calculando sua nota de proteção</li></ul>';
  },
  captura:function(){
-  return '<div class="lbl">Seu Raio-X está pronto</div><h2>Deixe seu nome, e-mail e WhatsApp e o <span class="hl">Raio-X abre agora</span></h2>'+
+  return '<div class="lbl">Seu Raio-X está pronto</div><h2>Suas recomendações vão para o <span class="hl">seu e-mail</span></h2>'+
+   '<p class="sub">Preencha seus dados para abrir o seu Raio-X e garantir o seu desconto.</p>'+
    '<div class="locked"><div class="blurbox">'+raioxBody(true)+'</div><div class="lockmsg"><span>🔒 Bloqueado</span></div></div>'+
    '<form id="cap" novalidate style="margin-top:18px"><div class="field"><input id="nome" autocomplete="given-name" placeholder="Seu nome" value="'+esc(lead.nome||'')+'"></div>'+
    '<div class="field"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Seu melhor e-mail" value="'+esc(lead.email||'')+'"></div>'+
    '<div class="field"><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Seu WhatsApp com DDD" value="'+esc(lead.telRaw||'')+'"></div>'+
-   '<button class="btn pulse" type="submit">Abrir meu Raio-X</button>'+
+   '<button class="btn pulse" type="submit">Garantir meu desconto</button>'+
    '<div class="fine lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Seus dados ficam protegidos. Nada de spam.</div></form>';
  },
  raiox:function(){
@@ -621,16 +623,16 @@ var VIEWS = {
   var nome = (lead.nome||'').split(' ')[0];
   var t = TITULO[A.p6] || TITULO['Não saber se meus investimentos são bons'];
   return '<div class="lbl">'+(nome?esc(nome)+', seu próximo passo':'Seu próximo passo')+'</div><h1>'+t+'</h1>'+
-   '<p class="sub">Receba <b style="color:var(--ink)">5 ativos escolhidos para o seu perfil</b>, com a tese de cada um, dentro de um aplicativo.</p>'+
+   '<p class="sub">Receba <b style="color:var(--ink)">5 ativos escolhidos para o seu perfil</b>, na hora e no seu e-mail, com '+CONFIG.bonus.length+' bônus.</p>'+
    ofertaCard()+
-   '<div class="box"><h3>Como funciona</h3><div class="flow"><div><span>💳</span>Você garante o acesso</div><em>→</em><div><span>💬</span>Diagnóstico de 3 min no WhatsApp</div><em>→</em><div><span>📲</span>Seus 5 ativos no app</div></div></div>'+
+   '<div class="box"><h3>Como funciona</h3><div class="flow"><div><span>💳</span>Você garante o acesso</div><em>→</em><div><span>📊</span>Seus 5 ativos abrem na hora</div><em>→</em><div><span>📩</span>Tudo no seu e-mail</div></div></div>'+
    (CONFIG.carteiras.length?'<div class="box"><h3>Carteiras de clientes da consultoria Notorius</h3><p class="hint" style="text-align:left;margin:0">Quatro clientes, quatro profissões, o mesmo método.</p><div class="carts">'+CONFIG.carteiras.map(function(c){return '<img src="'+img(c)+'" alt="Evolução da carteira de cliente" loading="lazy">';}).join('')+'</div><p class="proofnote" style="text-align:left">Resultados individuais em 12 meses, até 08/01/2026, com autorização. Rentabilidade passada não é garantia de rentabilidade futura.</p></div>':'')+
    (CONFIG.garantia?'<p class="fine" style="font-size:13.5px;color:var(--ink2)">🛡️ '+CONFIG.garantia+'</p>':'')+
    '<div class="author"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI · Cofundador da Notorius Wealth</span></div></div>'+
    '<div class="faq"><details><summary>Os 5 ativos são uma carteira?</summary><p>Não. São ativos que a Notorius considera interessantes para o seu perfil no momento atual. Não há percentual de alocação.</p></details>'+
-   '<details><summary>Como eu recebo?</summary><p>Depois da compra, você responde um diagnóstico de 3 minutos pelo WhatsApp e recebe os 5 ativos, com a tese de cada um, no aplicativo.</p></details>'+
+   '<details><summary>Como eu recebo?</summary><p>Assim que o pagamento é aprovado, a página com os seus 5 ativos e os bônus abre na hora. Você também recebe tudo no e-mail que cadastrou.</p></details>'+
    '<details><summary>Tem atualização depois?</summary><p>Não. A entrega é única. O acompanhamento mensal, com o que comprar, manter ou vender, acontece na Notorius Top Picks.</p></details>'+
-   '<details><summary>Preciso ter conta no exterior?</summary><p>Não para começar. O diagnóstico considera onde você quer investir agora, e o Workshop Investidor Global mostra o passo a passo se você quiser ir para fora.</p></details></div>'+
+   '<details><summary>Preciso ter conta no exterior?</summary><p>Não para começar. A recomendação explica o que é cada ativo, e você compra na corretora que preferir.</p></details></div>'+
    '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'Rentabilidade passada não é garantia de rentabilidade futura.</div><div style="height:90px"></div>';
  }
 };
@@ -639,10 +641,10 @@ function ofertaCard(){
   var ck=function(t){ return '<li><span class="ok">✓</span><span>'+t+'</span></li>'; };
   var bn=function(t,d){ return '<li><span class="gift">🎁</span><span><b>'+t+'</b>'+(d?'<em>'+d+'</em>':'')+'</span></li>'; };
   return '<div class="oc"><span class="oc-tag">🔥 Oferta especial</span>'+
-   '<h3 class="oc-t">'+esc(CONFIG.produto)+'</h3><p class="oc-s">Os 5 ativos do seu perfil, dentro do app</p>'+
-   '<ul class="oc-l">'+ck('5 ativos escolhidos para o seu perfil')+ck('A tese de cada ativo, em linguagem simples')+ck('Preço teto: até quanto vale pagar em cada ação')+ck('Reserva de emergência primeiro, se ainda faltar')+ck('Tudo no aplicativo, com entrega pelo WhatsApp')+'</ul>'+
+   '<h3 class="oc-t">'+esc(CONFIG.produto)+'</h3><p class="oc-s">Os 5 ativos do seu perfil, no seu e-mail</p>'+
+   '<ul class="oc-l">'+ck('5 ativos escolhidos para o seu perfil')+ck('O que é cada ativo, em linguagem simples')+ck('Reserva de emergência primeiro, se ainda faltar')+ck('Recomendação em PDF para baixar')+ck('Acesso na hora, na página e no seu e-mail')+'</ul>'+
    '<div class="oc-b">Bônus exclusivos</div>'+
-   '<ul class="oc-l bon">'+bn('Aula Investidor Global: como dolarizar o seu patrimônio','A aula completa do Felipe, com o passo a passo para investir no exterior')+bn('Mentoria ao vivo com o Felipe','Para tirar suas dúvidas direto com ele')+'</ul>'+
+   '<ul class="oc-l bon">'+CONFIG.bonus.map(function(b){ return bn(esc(b.titulo),esc(b.texto)); }).join('')+'</ul>'+
    (CONFIG.preco?'<div class="oc-p">'+(CONFIG.precoDe?'<s>De '+CONFIG.precoDe+' por apenas</s>':'<small>Pagamento único</small>')+'<b>'+CONFIG.preco.replace('R$ ','<i>R$</i>')+'</b></div>':'')+
    '<a class="btn pulse buy-in" href="#">Quero meus 5 ativos</a>'+
    '<p class="oc-safe">🔒 Compra segura pela Kiwify</p></div>';
@@ -795,7 +797,7 @@ function offer(){
     Object.keys(PARAMS).forEach(function(k){ if(!u.searchParams.has(k)) u.searchParams.set(k,PARAMS[k]); });
     if(!u.searchParams.has('src')) u.searchParams.set('src',CONFIG.variante);
     if(lead.nome) u.searchParams.set('name',lead.nome); if(lead.email) u.searchParams.set('email',lead.email); if(lead.tel) u.searchParams.set('phone',lead.tel);
-    var sck=u.searchParams.get('sck'); u.searchParams.set('sck',(sck?sck+'.':'')+'perfil_'+perfilInv());
+    var sck=u.searchParams.get('sck'); u.searchParams.set('sck',(sck?sck+'.':'')+'perfil_'+perfilInv()+'.res_'+(A.reserva===RES_SIM?'sim':'nao'));
     location.href=u.toString();
   };
   $('#buy').onclick=go;
@@ -806,8 +808,8 @@ function offer(){
    Lê o perfil salvo neste aparelho. Também aceita o link pronto: ?r=1&perfil=moderado&reserva=nao&nome=Ana */
 var RKEY = 'ntrQuiz_res';
 function videoHtml(u){
-  if(!u) return '<div class="vid">Vídeo em breve</div>';
-  var yt=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/), fr=' title="Vídeo da ferramenta" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>';
+  if(!u) return '';
+  var yt=String(u).match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/), fr=' title="Vídeo da ferramenta" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>';
   if(yt) return '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'"'+fr;
   if(/\.(mp4|webm)(\?|$)/i.test(u)) return '<div class="vid"><video src="'+esc(u)+'" controls playsinline preload="metadata"></video></div>';
   return '<div class="vid"><iframe src="'+esc(u)+'"'+fr;
@@ -834,15 +836,18 @@ function resultado(){
   h+='</div><p class="hint">'+CRIPTO[r.perfil]+'</p>'+
    '<button class="btn noprint" id="pdf">Baixar minha recomendação</button>'+
    '<p class="fine noprint">Na janela que abrir, escolha “Salvar como PDF”.</p>'+
-   '<div class="box noprint"><h3>'+esc(CONFIG.ferramentaTitulo)+'</h3>'+videoHtml(CONFIG.ferramentaVideo)+
-   (CONFIG.ferramentaTexto?'<p class="hint" style="text-align:center">'+esc(CONFIG.ferramentaTexto)+'</p>':'')+
-   '<a class="btn pulse" id="tool" href="'+esc(CONFIG.ferramentaUrl||'#')+'" target="_blank" rel="noopener">'+esc(CONFIG.ferramentaBotao)+'</a></div>'+
+   '<p class="fine noprint">Você também recebe tudo isto no e-mail que cadastrou.</p>'+
+   CONFIG.bonus.map(function(b,i){ return '<div class="box noprint"><span class="tag">Bônus '+(i+1)+'</span><h3 style="text-align:left">'+esc(b.titulo)+'</h3>'+videoHtml(b.video)+
+     (b.texto?'<p class="hint" style="margin:10px 0 0;max-width:none">'+esc(b.texto)+'</p>':'')+
+     ((b.beneficios||[]).length?'<ul class="oc-l" style="margin-top:14px">'+b.beneficios.map(function(x){return '<li><span class="ok">✓</span><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
+     '<a class="btn" data-bonus="'+i+'" href="'+esc(b.url||'#')+'" target="_blank" rel="noopener">'+esc(b.botao)+'</a></div>'; }).join('')+
    '<div class="author noprint"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI · Cofundador da Notorius Wealth</span></div></div>'+
    '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'São ativos que a Notorius considera interessantes para o seu perfil no momento atual, sem percentual de alocação. Rentabilidade passada não é garantia de rentabilidade futura.</div>';
   el.innerHTML=h;
   /* shortcut: o download usa a impressão do navegador (Salvar como PDF); trocar por PDF gerado se o Felipe quiser um arquivo com layout próprio */
   $('#pdf').onclick=function(){ custom('ResultadoDownload',{perfil:r.perfil}); window.print(); };
-  $('#tool').onclick=function(e){ if(!CONFIG.ferramentaUrl){ e.preventDefault(); toast('Link em configuração'); return; } custom('FerramentaClique',{perfil:r.perfil}); };
+  el.querySelectorAll('[data-bonus]').forEach(function(a){ a.onclick=function(e){ var b=CONFIG.bonus[a.dataset.bonus];
+    if(!b.url){ e.preventDefault(); toast('Link em configuração'); return; } custom('BonusClique',{bonus:b.titulo,perfil:r.perfil}); }; });
   custom('ResultadoVisto',{perfil:r.perfil,reserva:r.reserva});
 }
 if(PREV){ /* autoteste da regra: só roda no modo preview */
