@@ -6,6 +6,8 @@
  *   2. O aviso de compra aprovada da Kiwify: marca o lead como "Comprou" e manda o e-mail
  *      com a recomendação (PDF em anexo) e os bônus.
  * Quem cadastrou e não comprou fica como "Novo": é a lista do time comercial.
+ * Quem comprou ganha, na coluna "Recomendação", o link da página dele (com o botão de baixar o PDF):
+ * se o cliente não achar o e-mail, é só copiar esse link e mandar pelo WhatsApp.
  *
  * Instalação (uma vez):
  *   1. Crie uma planilha no Google Planilhas com a conta que vai enviar os e-mails.
@@ -27,7 +29,7 @@ var REMETENTE = 'Notorius Wealth';
 var ABA = 'Leads';
 var STATUS = ['Novo', 'Chamado', 'Respondeu', 'Em negociação', 'Comprou', 'Sem interesse'];
 var COLS = ['Data', 'Nome', 'E-mail', 'WhatsApp', 'Chamar', 'Perfil', 'Reserva', 'Ativos', 'Nota', 'Investido',
-            'Status', 'Observações', 'Origem', 'Campanha', 'Anúncio', 'Variante', 'E-mail enviado', 'Pedido'];
+            'Status', 'Observações', 'Origem', 'Campanha', 'Anúncio', 'Variante', 'E-mail enviado', 'Pedido', 'Recomendação'];
 
 // Bônus que vão no e-mail. Os mesmos links ficam em CONFIG.bonus no index.html. Sem url, o bônus não entra no e-mail.
 var BONUS = [
@@ -128,7 +130,7 @@ function linha_(o) {
     o.rec ? NOME_PERFIL[o.rec.perfil] + (o.rec.ajustado ? ' (era arrojado)' : '') : '',
     o.rec ? (o.rec.reserva ? 'Com reserva' : 'Sem reserva') : '',
     o.rec ? o.rec.ativos.join(', ') : '',
-    o.nota, o.investido, o.status, '', o.origem, o.campanha, o.anuncio, o.variante, o.enviado, o.pedido
+    o.nota, o.investido, o.status, '', o.origem, o.campanha, o.anuncio, o.variante, o.enviado, o.pedido, o.link || ''
   ];
 }
 
@@ -161,6 +163,7 @@ function compra_(d) {
   }
 
   var nome = limpa_(c.full_name || c.first_name || (i >= 0 ? dados[i][col_('Nome') - 1] : ''), 60);
+  var link = rec ? link_(nome, rec) : '';
   var enviado;
   if (!email) enviado = 'Não (sem e-mail)';
   else if (!rec) enviado = 'Não (perfil não encontrado, enviar manualmente)';
@@ -174,11 +177,12 @@ function compra_(d) {
     sh.getRange(i + 2, col_('Status')).setValue('Comprou');
     sh.getRange(i + 2, col_('E-mail enviado')).setValue(enviado);
     sh.getRange(i + 2, col_('Pedido')).setValue(pedido);
+    sh.getRange(i + 2, col_('Recomendação')).setValue(link);
   } else {
     sh.appendRow(linha_({
       nome: nome, email: email, tel: tel, rec: rec, nota: '', investido: '', status: 'Comprou',
       origem: limpa_(t.utm_source, 80), campanha: limpa_(t.utm_campaign, 120), anuncio: limpa_(t.utm_content, 120),
-      variante: limpa_(t.src, 40), enviado: enviado, pedido: pedido
+      variante: limpa_(t.src, 40), enviado: enviado, pedido: pedido, link: link
     }));
   }
 }
@@ -197,10 +201,16 @@ function botao_(url, texto) {
   return '<p style="margin:14px 0 22px"><a href="' + html_(url) + '" style="background:#A8E63A;color:#0E2213;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:10px;display:inline-block">' + html_(texto) + '</a></p>';
 }
 
+/** Endereço da página de recomendação do cliente: é o mesmo que vai no e-mail e na coluna "Recomendação". */
+function link_(nome, rec) {
+  var primeiro = nome.replace(/^'/, '').split(' ')[0];
+  return PAGINA + '?r=1&perfil=' + rec.perfil + '&reserva=' + (rec.reserva ? 'sim' : 'nao') +
+         (primeiro ? '&nome=' + encodeURIComponent(primeiro) : '');
+}
+
 function enviarEmail_(nome, email, rec) {
   var primeiro = nome.replace(/^'/, '').split(' ')[0];
-  var link = PAGINA + '?r=1&perfil=' + rec.perfil + '&reserva=' + (rec.reserva ? 'sim' : 'nao') +
-             (primeiro ? '&nome=' + encodeURIComponent(primeiro) : '');
+  var link = link_(nome, rec);
   var itens = rec.ativos.map(function (a, i) {
     return '<tr><td style="padding:10px 12px;border-bottom:1px solid #e6eadf;font-weight:700;color:#0E2213">' + (i + 1) + '. ' + html_(a) +
            '</td><td style="padding:10px 12px;border-bottom:1px solid #e6eadf;color:#55635a;font-size:13px">' + html_(TIPO[a]) + '</td></tr>';
