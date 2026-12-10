@@ -326,6 +326,8 @@ var CONFIG = {
   checkout: 'https://pay.kiwify.com.br/8Vc1RXI',   // mesmo checkout do quiz original. UTMs, nome e WhatsApp são repassados
   garantia: '',             // ex.: '7 dias de garantia: se não fizer sentido, você pede o reembolso.' (vazio = não mostra)
 
+  cupomGratis: 'brigadeiro',   // quem entra por /cupom-brigadeiro (ou ?cupom=brigadeiro) faz o cadastro e vai direto para o resultado, sem checkout. Vazio = desliga
+
   pixelId: '',              // ID do Pixel da Meta. Vazio = nenhum evento é enviado
   leadWebhook: '',          // URL do painel de leads (Apps Script, ver painel/painel.gs). Recebe nome, e-mail, WhatsApp, perfil, respostas e UTMs em JSON. Vazio = o lead só segue para o checkout
 
@@ -481,6 +483,7 @@ var PARAMS = (function(){
   try{ sessionStorage.setItem(KEY+'_params',JSON.stringify(p)); }catch(e){}
   return p;
 })();
+var GRATIS = !!CONFIG.cupomGratis && String(PARAMS.cupom||'').toLowerCase()===CONFIG.cupomGratis;
 var $ = function(s,r){return (r||document).querySelector(s)};
 var stage = $('#stage'), sticky = $('#sticky');
 var esc = function(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML};
@@ -606,12 +609,12 @@ var VIEWS = {
  },
  captura:function(){
   return '<div class="lbl">Seu Raio-X está pronto</div><h2>Suas recomendações vão para o <span class="hl">seu e-mail</span></h2>'+
-   '<p class="sub">Preencha seus dados para abrir o seu Raio-X e garantir o seu desconto.</p>'+
+   '<p class="sub">Preencha seus dados para abrir o seu Raio-X e '+(GRATIS?'liberar o seu acesso gratuito':'garantir o seu desconto')+'.</p>'+
    '<div class="locked"><div class="blurbox">'+raioxBody(true)+'</div><div class="lockmsg"><span>🔒 Bloqueado</span></div></div>'+
    '<form id="cap" novalidate style="margin-top:18px"><div class="field"><input id="nome" autocomplete="given-name" placeholder="Seu nome" value="'+esc(lead.nome||'')+'"></div>'+
    '<div class="field"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Seu melhor e-mail" value="'+esc(lead.email||'')+'"></div>'+
    '<div class="field"><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Seu WhatsApp com DDD" value="'+esc(lead.telRaw||'')+'"></div>'+
-   '<button class="btn pulse" type="submit">Garantir meu desconto</button>'+
+   '<button class="btn pulse" type="submit">'+(GRATIS?'Liberar meu acesso gratuito':'Garantir meu desconto')+'</button>'+
    '<div class="fine lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Seus dados ficam protegidos. Nada de spam.</div></form>';
  },
  raiox:function(){
@@ -688,7 +691,12 @@ function after(s,el){
   if(s.type==='demo') demo(el);
   if(s.type==='deps') carousel(el);
   if(s.type==='raiox'){ setTimeout(function(){ animateScore(el); },300); setTimeout(confetti,400);
-    fixo('<button class="btn pulse" id="resolver">Ver como resolver isso</button>'); sticky.querySelector('#resolver').onclick=function(ev){ fx(this,ev); next(); }; }
+    fixo('<button class="btn pulse" id="resolver">'+(GRATIS?'Ver meus 5 ativos':'Ver como resolver isso')+'</button>');
+    sticky.querySelector('#resolver').onclick=function(ev){ fx(this,ev);
+      if(!GRATIS){ next(); return; }
+      /* versão gratuita: pula a oferta e o checkout e abre o resultado */
+      guardaRes(); custom('CupomGratis',{cupom:CONFIG.cupomGratis});
+      location.href=location.pathname+'?r=1&perfil='+perfilInv()+'&reserva='+(A.reserva===RES_SIM?'sim':'nao')+'&nome='+encodeURIComponent((lead.nome||'').split(' ')[0])+(PREV?'&preview=1':''); }; }
   if(s.type==='captura') setTimeout(function(){ el.querySelectorAll('.meter i').forEach(function(d){ d.style.width=d.dataset.w+'%'; }); },100);
   if(s.type==='analise') analyse(el);
   if(s.type==='captura') capture(el);
@@ -778,16 +786,18 @@ function capture(el){
     if(CONFIG.leadWebhook && !PREV){
       /* text/plain evita bloqueio de CORS na maioria dos webhooks (Make, Zapier, n8n, planilha); o corpo é JSON */
       try{ fetch(CONFIG.leadWebhook,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({
-        pagina:'quiz-5-ativos', variante:CONFIG.variante, nome:nome, email:mail, telefone:lead.tel, perfil:perfilInv(), reserva:A.reserva===RES_SIM, nota:nota(), respostas:A, event_id:id, url:location.href,
+        pagina:'quiz-5-ativos', variante:CONFIG.variante, cupom:GRATIS?CONFIG.cupomGratis:null, nome:nome, email:mail, telefone:lead.tel, perfil:perfilInv(), reserva:A.reserva===RES_SIM, nota:nota(), respostas:A, event_id:id, url:location.href,
         utm_source:PARAMS.utm_source||null,utm_medium:PARAMS.utm_medium||null,utm_campaign:PARAMS.utm_campaign||null,utm_content:PARAMS.utm_content||null,utm_term:PARAMS.utm_term||null,fbclid:PARAMS.fbclid||null})}).catch(function(){}); }catch(e){}
     }
     next();
   };
 }
 
+/* localStorage: a página de resultado abre depois do pagamento, às vezes em outra aba */
+function guardaRes(){ if(!PREV) try{ localStorage.setItem(RKEY, JSON.stringify({perfil:perfilInv(), reserva:A.reserva===RES_SIM, nome:(lead.nome||'').split(' ')[0]})); }catch(e){} }
+
 function offer(){
-  /* localStorage: a página de resultado abre depois do pagamento, às vezes em outra aba */
-  if(!PREV) try{ localStorage.setItem(RKEY, JSON.stringify({perfil:perfilInv(), reserva:A.reserva===RES_SIM, nome:(lead.nome||'').split(' ')[0]})); }catch(e){}
+  guardaRes();
   evt('ViewContent',{content_name:'Oferta quiz 5 ativos'});
   sticky.innerHTML='<a class="btn pulse" id="buy" href="#">Quero meus 5 ativos</a>'; sticky.classList.add('on');
   var go=function(e){ e.preventDefault();
