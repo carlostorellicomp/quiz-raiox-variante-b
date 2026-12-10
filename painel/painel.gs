@@ -6,7 +6,8 @@
  *   2. O aviso de compra aprovada da Kiwify: marca o lead como "Comprou" e manda o e-mail
  *      com a recomendação (PDF em anexo) e os bônus.
  * Quem cadastrou e não comprou fica como "Novo": é a lista do time comercial.
- * Quem entrou pela versão gratuita (cupom) fica como "Gratuito": viu o resultado na página, sem pagar e sem e-mail.
+ * Quem entrou pelo funil gratuito (/brigadeiro) fica como "Gratuito": viu o resultado na página, sem pagar e sem e-mail.
+ * A coluna "Funil" diz por onde o lead entrou: "principal" (pago) ou "brigadeiro" (gratuito).
  * Quem comprou ganha, na coluna "Recomendação", o link da página dele (com o botão de baixar o PDF):
  * se o cliente não achar o e-mail, é só copiar esse link e mandar pelo WhatsApp.
  *
@@ -29,9 +30,9 @@ var PAGINA = 'https://carlostorellicomp.github.io/quiz-raiox-variante-b/';   // 
 var REMETENTE = 'Notorius Wealth';
 var ABA = 'Leads';
 var STATUS = ['Novo', 'Gratuito', 'Chamado', 'Respondeu', 'Em negociação', 'Comprou', 'Sem interesse'];
-var CUPONS = ['brigadeiro'];   // cupons da versão gratuita (CONFIG.cupomGratis no index.html): o lead recebe o resultado sem pagar
+var FUNIS_GRATIS = ['brigadeiro'];   // funis gratuitos (CONFIG.funilGratis no index.html): o lead recebe o resultado sem pagar
 var COLS = ['Data', 'Nome', 'E-mail', 'WhatsApp', 'Chamar', 'Perfil', 'Reserva', 'Ativos', 'Nota', 'Investido',
-            'Status', 'Observações', 'Origem', 'Campanha', 'Anúncio', 'Variante', 'E-mail enviado', 'Pedido', 'Recomendação', 'Cupom'];
+            'Status', 'Observações', 'Origem', 'Campanha', 'Anúncio', 'Variante', 'E-mail enviado', 'Pedido', 'Recomendação', 'Funil'];
 
 // Bônus que vão no e-mail. Os mesmos links ficam em CONFIG.bonus no index.html. Sem url, o bônus não entra no e-mail.
 var BONUS = [
@@ -117,12 +118,12 @@ function registrar_(d) {
   if (!email && !tel) return;
   var rec = recomendacao_(String(d.perfil || ''), d.reserva === true);
   var resp = d.respostas || {};
-  var cupom = String(d.cupom || '').toLowerCase();
-  if (CUPONS.indexOf(cupom) < 0) cupom = '';
+  var gratis = FUNIS_GRATIS.indexOf(String(d.funil || '').toLowerCase()) >= 0;
+  var funil = gratis ? String(d.funil).toLowerCase() : 'principal';
   var nome = limpa_(d.nome, 60);
   SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA).appendRow(linha_({
-    nome: nome, email: email, tel: tel, rec: rec, cupom: cupom, link: cupom && rec ? link_(nome, rec) : '',
-    nota: Math.max(0, Math.min(100, parseInt(d.nota, 10) || 0)), investido: limpa_(resp.p10, 40), status: cupom ? 'Gratuito' : 'Novo',
+    nome: nome, email: email, tel: tel, rec: rec, funil: funil, link: gratis && rec ? link_(nome, rec) : '',
+    nota: Math.max(0, Math.min(100, parseInt(d.nota, 10) || 0)), investido: limpa_(resp.p10, 40), status: gratis ? 'Gratuito' : 'Novo',
     origem: limpa_(d.utm_source, 80), campanha: limpa_(d.utm_campaign, 120), anuncio: limpa_(d.utm_content, 120),
     variante: limpa_(d.variante, 40), enviado: '', pedido: ''
   }));
@@ -135,7 +136,7 @@ function linha_(o) {
     o.rec ? NOME_PERFIL[o.rec.perfil] + (o.rec.ajustado ? ' (era arrojado)' : '') : '',
     o.rec ? (o.rec.reserva ? 'Com reserva' : 'Sem reserva') : '',
     o.rec ? o.rec.ativos.join(', ') : '',
-    o.nota, o.investido, o.status, '', o.origem, o.campanha, o.anuncio, o.variante, o.enviado, o.pedido, o.link || '', o.cupom || ''
+    o.nota, o.investido, o.status, '', o.origem, o.campanha, o.anuncio, o.variante, o.enviado, o.pedido, o.link || '', o.funil || 'principal'
   ];
 }
 

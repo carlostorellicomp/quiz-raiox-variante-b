@@ -326,7 +326,7 @@ var CONFIG = {
   checkout: 'https://pay.kiwify.com.br/8Vc1RXI',   // mesmo checkout do quiz original. UTMs, nome e WhatsApp são repassados
   garantia: '',             // ex.: '7 dias de garantia: se não fizer sentido, você pede o reembolso.' (vazio = não mostra)
 
-  cupomGratis: 'brigadeiro',   // quem entra por /cupom-brigadeiro (ou ?cupom=brigadeiro) faz o cadastro e vai direto para o resultado, sem checkout. Vazio = desliga
+  funilGratis: 'brigadeiro',   // segundo funil, gratuito: quem entra por /brigadeiro faz o cadastro e vai direto para o resultado, sem oferta e sem Kiwify. Vazio = desliga
 
   pixelId: '',              // ID do Pixel da Meta. Vazio = nenhum evento é enviado
   leadWebhook: '',          // URL do painel de leads (Apps Script, ver painel/painel.gs). Recebe nome, e-mail, WhatsApp, perfil, respostas e UTMs em JSON. Vazio = o lead só segue para o checkout
@@ -483,7 +483,7 @@ var PARAMS = (function(){
   try{ sessionStorage.setItem(KEY+'_params',JSON.stringify(p)); }catch(e){}
   return p;
 })();
-var GRATIS = !!CONFIG.cupomGratis && String(PARAMS.cupom||'').toLowerCase()===CONFIG.cupomGratis;
+var GRATIS = !!CONFIG.funilGratis && String(PARAMS.funil||'').toLowerCase()===CONFIG.funilGratis;
 var $ = function(s,r){return (r||document).querySelector(s)};
 var stage = $('#stage'), sticky = $('#sticky');
 var esc = function(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML};
@@ -694,8 +694,8 @@ function after(s,el){
     fixo('<button class="btn pulse" id="resolver">'+(GRATIS?'Ver meus 5 ativos':'Ver como resolver isso')+'</button>');
     sticky.querySelector('#resolver').onclick=function(ev){ fx(this,ev);
       if(!GRATIS){ next(); return; }
-      /* versão gratuita: pula a oferta e o checkout e abre o resultado */
-      guardaRes(); custom('CupomGratis',{cupom:CONFIG.cupomGratis});
+      /* funil gratuito: pula a oferta e o checkout e abre o resultado */
+      guardaRes(); custom('FunilGratis',{funil:CONFIG.funilGratis});
       location.href=location.pathname+'?r=1&perfil='+perfilInv()+'&reserva='+(A.reserva===RES_SIM?'sim':'nao')+'&nome='+encodeURIComponent((lead.nome||'').split(' ')[0])+(PREV?'&preview=1':''); }; }
   if(s.type==='captura') setTimeout(function(){ el.querySelectorAll('.meter i').forEach(function(d){ d.style.width=d.dataset.w+'%'; }); },100);
   if(s.type==='analise') analyse(el);
@@ -786,7 +786,7 @@ function capture(el){
     if(CONFIG.leadWebhook && !PREV){
       /* text/plain evita bloqueio de CORS na maioria dos webhooks (Make, Zapier, n8n, planilha); o corpo é JSON */
       try{ fetch(CONFIG.leadWebhook,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({
-        pagina:'quiz-5-ativos', variante:CONFIG.variante, cupom:GRATIS?CONFIG.cupomGratis:null, nome:nome, email:mail, telefone:lead.tel, perfil:perfilInv(), reserva:A.reserva===RES_SIM, nota:nota(), respostas:A, event_id:id, url:location.href,
+        pagina:'quiz-5-ativos', variante:CONFIG.variante, funil:GRATIS?CONFIG.funilGratis:'principal', nome:nome, email:mail, telefone:lead.tel, perfil:perfilInv(), reserva:A.reserva===RES_SIM, nota:nota(), respostas:A, event_id:id, url:location.href,
         utm_source:PARAMS.utm_source||null,utm_medium:PARAMS.utm_medium||null,utm_campaign:PARAMS.utm_campaign||null,utm_content:PARAMS.utm_content||null,utm_term:PARAMS.utm_term||null,fbclid:PARAMS.fbclid||null})}).catch(function(){}); }catch(e){}
     }
     next();
