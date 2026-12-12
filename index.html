@@ -372,7 +372,7 @@ var S = [
  {id:'abertura', type:'hero'},
  {id:'p1', type:'q', lbl:'Sobre você', t:'Você é:', big:true, o:[['Homem','\u2642\uFE0E'],['Mulher','\u2640\uFE0E']]},
  {id:'p2', type:'q', lbl:'Sobre você', t:'Qual a sua idade?', o:[['18 a 29',''],['30 a 39',''],['40 a 49',''],['50+','']]},
- {id:'p3', type:'q', lbl:'Seu dinheiro hoje', t:'Onde está a maior parte do seu dinheiro hoje?', hint:'Pense onde está a maior parte, não tudo.', o:[['Poupança ou banco grande',''],['Renda fixa em corretora',''],['Ações e fundos no Brasil',''],['Já tenho parte no exterior','']]},
+ {id:'p3', type:'q', lbl:'Seu dinheiro hoje', t:'Onde está a maior parte do seu dinheiro hoje?', hint:'Pense onde está a maior parte, não tudo.', o:[['Poupança ou banco grande',''],['Renda fixa em corretora',''],['Ações e fundos no Brasil',''],['A maior parte está investida no exterior','']]},
  {id:'p4', type:'q', lbl:'Quem decide', t:'Quem decide onde você investe?', o:[['Gerente do banco',''],['Assessor',''],['Eu, pesquisando sozinho',''],['Sigo dicas da internet','']],
    fb:{'Gerente do banco':'Muita gente começa assim. Mais à frente você vai ver <b>quanto isso pesa</b> no seu diagnóstico.','Assessor':'Anotado. Vamos ver se essa orientação está <b>protegendo o seu patrimônio</b>.','Eu, pesquisando sozinho':'Autonomia é ótimo. O risco é decidir <b>sem um critério claro</b>.','Sigo dicas da internet':'Cuidado: <b>dica não conhece o seu perfil</b>.'}},
  {id:'p5', type:'q', lbl:'Proteção', t:'Quanto do seu patrimônio está fora do Brasil?', hint:'Ações, ETFs, conta em dólar ou qualquer investimento fora do país.', o:[['Nada',''],['Menos de 10%',''],['10% a 30%',''],['Mais de 30%','']]},
@@ -446,14 +446,14 @@ function nota(){
   var p7={'Perco poder de compra':0,'Não sei dizer':4,'Estou protegido':18}[A.p7]||0;
   var p4={'Gerente do banco':4,'Sigo dicas da internet':2,'Assessor':10,'Eu, pesquisando sozinho':12}[A.p4]||0;
   var p8={'Perdido com tantas opções':4,'Inseguro':6,'Travado, com dinheiro parado':6,'Confiante, mas quero melhorar':16}[A.p8]||0;
-  var p3={'Poupança ou banco grande':2,'Renda fixa em corretora':8,'Ações e fundos no Brasil':8,'Já tenho parte no exterior':16}[A.p3]||0;
+  var p3={'Poupança ou banco grande':2,'Renda fixa em corretora':8,'Ações e fundos no Brasil':8,'A maior parte está investida no exterior':16}[A.p3]||0;
   return Math.min(100,6+p5+p7+p4+p8+p3);
 }
 
 /* perfil de investidor: vai escondido para o checkout no parâmetro sck */
 function perfilInv(){
   var s=({'18 a 29':2,'30 a 39':1,'40 a 49':0,'50+':-1}[A.p2]||0)
-   +({'Poupança ou banco grande':-2,'Renda fixa em corretora':-1,'Ações e fundos no Brasil':1,'Já tenho parte no exterior':2}[A.p3]||0)
+   +({'Poupança ou banco grande':-2,'Renda fixa em corretora':-1,'Ações e fundos no Brasil':1,'A maior parte está investida no exterior':2}[A.p3]||0)
    +({'Gerente do banco':-1,'Assessor':0,'Eu, pesquisando sozinho':1,'Sigo dicas da internet':1}[A.p4]||0)
    +({'Perder dinheiro na bolsa':-2,'Real perdendo valor':1}[A.p6]||0)
    +({'Perdido com tantas opções':-1,'Inseguro':-1,'Confiante, mas quero melhorar':2}[A.p8]||0)
