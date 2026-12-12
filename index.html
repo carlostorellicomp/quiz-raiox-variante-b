@@ -290,6 +290,9 @@ h2{font-size:clamp(23px,6.2vw,29px)}
   .ponly{display:block;font-family:'Archivo';font-weight:900;font-size:18px;margin-bottom:14px}
   .screen{animation:none}.fb{animation:none;background:#f3f7ea;color:#111;border-color:#9bc53d}.fb b{color:#111}
   .ra-i{background:#fff;border-color:#ccc}.ra-i p,.sub,.hint,.legal{color:#444}.ra-i small,.hl{color:#3d7a00}
+  @page{size:A4;margin:12mm}
+  .screen{padding-top:0}.ra{gap:7px;margin-top:14px}.ra-i{padding:10px 14px}.legal{margin-top:14px}
+  .quote{color:#222;max-width:none}.sub{max-width:none}.sub b{color:#111!important}.app{max-width:640px}
 }
 
 /* confete e toast */
@@ -421,7 +424,14 @@ var ATIVOS = {
  'Ethereum':['Cripto','A segunda maior criptomoeda, base de aplicações e contratos digitais. Oscila bastante.'],
  'USDC':['Cripto · dólar digital','Moeda digital lastreada em dólar. Faz o papel de caixa em dólar.']
 };
-var CRIPTO = {conservador:'Cripto entra em proporção baixa: Bitcoin e USDC.', moderado:'Cripto entra com um pouco mais de peso, só em Bitcoin.', arrojado:'Cripto entra com Bitcoin e Ethereum.'};
+/* Diagnóstico de cada perfil: aparece no resultado e no PDF. */
+var DIAG = {
+ conservador:'Você prioriza proteger o que já construiu. Por isso a sua lista fica em ativos amplos, que juntam centenas ou milhares de empresas, mais ouro como proteção. Cripto entra em proporção baixa.',
+ moderado:'Você aceita alguma oscilação para buscar crescimento. A sua lista junta a base ampla das maiores empresas americanas com tecnologia, e ouro como proteção. Cripto entra com um pouco mais de peso, só em Bitcoin.',
+ arrojado:'Você tolera oscilações maiores para buscar mais crescimento, e já tem a reserva de emergência montada. A sua lista inclui uma ação individual e duas criptos, com ouro como proteção.'
+};
+var NOMEP = {conservador:'Conservador',moderado:'Moderado',arrojado:'Arrojado'};
+function rotulo(r){ return 'Perfil '+NOMEP[r.perfil]+' · '+(r.reserva?'com':'sem')+' reserva de emergência'; }
 var RES_SIM = 'Sim, já tenho';
 function recomendacao(perfil,temReserva){
   var ajustado = perfil==='arrojado' && !temReserva;
@@ -479,7 +489,7 @@ function save(){ if(PREV) return; try{sessionStorage.setItem(KEY,JSON.stringify(
 /* parâmetros de entrada (UTMs, fbclid, src...) guardados durante a sessão */
 var PARAMS = (function(){
   var p = {}; try{ p = JSON.parse(sessionStorage.getItem(KEY+'_params')||'{}'); }catch(e){}
-  QS.forEach(function(v,k){ if(['preview','step','r','perfil','reserva','nome'].indexOf(k)<0) p[k]=v; });
+  QS.forEach(function(v,k){ if(['preview','step','r','perfil','reserva','nome','doc'].indexOf(k)<0) p[k]=v; });
   try{ sessionStorage.setItem(KEY+'_params',JSON.stringify(p)); }catch(e){}
   return p;
 })();
@@ -608,7 +618,7 @@ var VIEWS = {
    '<ul class="checks"><li><i></i>Medindo sua exposição ao Brasil</li><li><i></i>Identificando o que está travando seus investimentos</li><li><i></i>Calculando sua nota de proteção</li></ul>';
  },
  captura:function(){
-  return '<div class="lbl">Seu Raio-X está pronto</div><h2>Suas recomendações vão para o <span class="hl">seu e-mail</span></h2>'+
+  return '<div class="lbl">Seu Raio-X está pronto</div><h2>Suas <span class="hl">recomendações</span> estão prontas</h2>'+
    '<p class="sub">Preencha seus dados para abrir o seu Raio-X e '+(GRATIS?'liberar o seu acesso gratuito':'garantir o seu desconto')+'.</p>'+
    '<div class="locked"><div class="blurbox">'+raioxBody(true)+'</div><div class="lockmsg"><span>🔒 Bloqueado</span></div></div>'+
    '<form id="cap" novalidate style="margin-top:18px"><div class="field"><input id="nome" autocomplete="given-name" placeholder="Seu nome" value="'+esc(lead.nome||'')+'"></div>'+
@@ -626,14 +636,15 @@ var VIEWS = {
   var nome = (lead.nome||'').split(' ')[0];
   var t = TITULO[A.p6] || TITULO['Não saber se meus investimentos são bons'];
   return '<div class="lbl">'+(nome?esc(nome)+', seu próximo passo':'Seu próximo passo')+'</div><h1>'+t+'</h1>'+
-   '<p class="sub">Receba <b style="color:var(--ink)">5 ativos escolhidos para o seu perfil</b>, na hora e no seu e-mail, com '+CONFIG.bonus.length+' bônus.</p>'+
+   '<p class="sub">Receba <b style="color:var(--ink)">5 ativos escolhidos para o seu perfil</b>, na área de membros, com '+CONFIG.bonus.length+' bônus.</p>'+
+   '<div class="fb" style="max-width:none">Seu resultado: <b>'+rotulo(recomendacao(perfilInv(),A.reserva===RES_SIM))+'</b>.<br>Guarde: na área de membros você baixa o PDF deste resultado.</div>'+
    ofertaCard()+
-   '<div class="box"><h3>Como funciona</h3><div class="flow"><div><span>💳</span>Você garante o acesso</div><em>→</em><div><span>📊</span>Seus 5 ativos abrem na hora</div><em>→</em><div><span>📩</span>Tudo no seu e-mail</div></div></div>'+
+   '<div class="box"><h3>Como funciona</h3><div class="flow"><div><span>💳</span>Você garante o acesso</div><em>→</em><div><span>🔑</span>Acesso à área de membros</div><em>→</em><div><span>📄</span>Baixe o PDF do seu resultado</div></div></div>'+
    (CONFIG.carteiras.length?'<div class="box"><h3>Carteiras de clientes da consultoria Notorius</h3><p class="hint" style="text-align:left;margin:0">Quatro clientes, quatro profissões, o mesmo método.</p><div class="carts">'+CONFIG.carteiras.map(function(c){return '<img src="'+img(c)+'" alt="Evolução da carteira de cliente" loading="lazy">';}).join('')+'</div><p class="proofnote" style="text-align:left">Resultados individuais em 12 meses, até 08/01/2026, com autorização. Rentabilidade passada não é garantia de rentabilidade futura.</p></div>':'')+
    (CONFIG.garantia?'<p class="fine" style="font-size:13.5px;color:var(--ink2)">🛡️ '+CONFIG.garantia+'</p>':'')+
    '<div class="author"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI · Cofundador da Notorius Wealth</span></div></div>'+
    '<div class="faq"><details><summary>Os 5 ativos são uma carteira?</summary><p>Não. São ativos que a Notorius considera interessantes para o seu perfil no momento atual. Não há percentual de alocação.</p></details>'+
-   '<details><summary>Como eu recebo?</summary><p>Assim que o pagamento é aprovado, a página com os seus 5 ativos e os bônus abre na hora. Você também recebe tudo no e-mail que cadastrou.</p></details>'+
+   '<details><summary>Como eu recebo?</summary><p>Assim que o pagamento é aprovado, você recebe o acesso à área de membros. Lá estão o PDF com os 5 ativos do seu resultado e os bônus.</p></details>'+
    '<details><summary>Tem atualização depois?</summary><p>Não. A entrega é única. O acompanhamento mensal, com o que comprar, manter ou vender, acontece na Notorius Top Picks.</p></details>'+
    '<details><summary>Preciso ter conta no exterior?</summary><p>Não para começar. A recomendação explica o que é cada ativo, e você compra na corretora que preferir.</p></details></div>'+
    '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'Rentabilidade passada não é garantia de rentabilidade futura.</div><div style="height:90px"></div>';
@@ -644,8 +655,8 @@ function ofertaCard(){
   var ck=function(t){ return '<li><span class="ok">✓</span><span>'+t+'</span></li>'; };
   var bn=function(t,d){ return '<li><span class="gift">🎁</span><span><b>'+t+'</b>'+(d?'<em>'+d+'</em>':'')+'</span></li>'; };
   return '<div class="oc"><span class="oc-tag">🔥 Oferta especial</span>'+
-   '<h3 class="oc-t">'+esc(CONFIG.produto)+'</h3><p class="oc-s">Os 5 ativos do seu perfil, no seu e-mail</p>'+
-   '<ul class="oc-l">'+ck('5 ativos escolhidos para o seu perfil')+ck('O que é cada ativo, em linguagem simples')+ck('Reserva de emergência primeiro, se ainda faltar')+ck('Recomendação em PDF para baixar')+ck('Acesso na hora, na página e no seu e-mail')+'</ul>'+
+   '<h3 class="oc-t">'+esc(CONFIG.produto)+'</h3><p class="oc-s">Os 5 ativos do seu perfil, na área de membros</p>'+
+   '<ul class="oc-l">'+ck('5 ativos escolhidos para o seu perfil')+ck('O que é cada ativo, em linguagem simples')+ck('Reserva de emergência primeiro, se ainda faltar')+ck('Recomendação em PDF para baixar')+ck('Acesso à área de membros logo após o pagamento')+'</ul>'+
    '<div class="oc-b">Bônus exclusivos</div>'+
    '<ul class="oc-l bon">'+CONFIG.bonus.map(function(b){ return bn(esc(b.titulo),esc(b.texto)); }).join('')+'</ul>'+
    (CONFIG.preco?'<div class="oc-p">'+(CONFIG.precoDe?'<s>De '+CONFIG.precoDe+' por apenas</s>':'<small>Pagamento único</small>')+'<b>'+CONFIG.preco.replace('R$ ','<i>R$</i>')+'</b></div>':'')+
@@ -835,19 +846,19 @@ function resultado(){
     el.innerHTML='<h2>Não encontramos o seu Raio-X <span class="hl">neste aparelho</span></h2><p class="sub">Abra este link no mesmo celular ou computador em que você respondeu o quiz. Se não der certo, peça o seu link pelo WhatsApp.</p>';
     return;
   }
-  var r=recomendacao(perfil,temRes), P={conservador:'Conservador',moderado:'Moderado',arrojado:'Arrojado'};
-  var h='<div class="ponly">Notorius Wealth · Recomendação de '+esc(nome||'investidor')+'</div>'+
-   '<h1>'+(nome?esc(nome)+', estes':'Estes')+' são os seus <span class="hl">5 ativos</span></h1>'+
-   '<p class="sub">Perfil <b style="color:var(--ink)">'+P[r.perfil]+'</b> · '+(r.reserva?'com':'sem')+' reserva de emergência</p>'+
+  var r=recomendacao(perfil,temRes), DOC=QS.get('doc')==='1';   // doc=1: versão sem nome, usada para gerar os PDFs da área de membros
+  var h='<div class="ponly">Notorius Wealth · Raio-X do patrimônio</div>'+
+   (DOC ? '<h1>Resultado: <span class="hl">'+NOMEP[r.perfil]+'</span>, '+(r.reserva?'com':'sem')+' reserva</h1><p class="sub">Se o seu resultado no Raio-X foi <b>'+rotulo(r)+'</b>, estes são os seus 5 ativos.</p>'
+        : '<h1>'+(nome?esc(nome)+', estes':'Estes')+' são os seus <span class="hl">5 ativos</span></h1><p class="sub"><b style="color:var(--ink)">'+rotulo(r)+'</b></p>')+
+   '<p class="quote" style="font-size:15px;margin-top:14px">'+DIAG[r.perfil]+'</p>'+
    (r.ajustado?'<div class="fb">Suas respostas indicam perfil <b>arrojado</b>. Como você ainda não tem reserva de emergência, a recomendação segue a do perfil <b>moderado</b>.</div>':'')+
    (r.reserva?'':'<div class="fb"><b>Reserva primeiro.</b> Monte a sua reserva de emergência no Tesouro Selic antes de comprar os outros ativos.</div>')+
    '<div class="ra">';
   r.ativos.forEach(function(a,i){ h+='<div class="ra-i"><span class="ra-n">'+(i+1)+'</span><div><b>'+a+'</b><small>'+ATIVOS[a][0]+'</small><p>'+ATIVOS[a][1]+'</p></div></div>'; });
-  h+='</div><p class="hint">'+CRIPTO[r.perfil]+'</p>'+
+  h+='</div>'+
    '<button class="btn noprint" id="pdf">Baixar minha recomendação</button>'+
    '<p class="fine noprint">Na janela que abrir, escolha “Salvar como PDF”.</p>'+
-   '<p class="fine noprint">Você também recebe tudo isto no e-mail que cadastrou.</p>'+
-   CONFIG.bonus.map(function(b,i){ return '<div class="box noprint"><span class="tag">Bônus '+(i+1)+'</span><h3 style="text-align:left">'+esc(b.titulo)+'</h3>'+videoHtml(b.video)+
+   CONFIG.bonus.filter(function(b){ return b.url; }).map(function(b,i){ return '<div class="box noprint"><span class="tag">Bônus '+(i+1)+'</span><h3 style="text-align:left">'+esc(b.titulo)+'</h3>'+videoHtml(b.video)+
      (b.texto?'<p class="hint" style="margin:10px 0 0;max-width:none">'+esc(b.texto)+'</p>':'')+
      ((b.beneficios||[]).length?'<ul class="oc-l" style="margin-top:14px">'+b.beneficios.map(function(x){return '<li><span class="ok">✓</span><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
      '<a class="btn" data-bonus="'+i+'" href="'+esc(b.url||'#')+'" target="_blank" rel="noopener">'+esc(b.botao)+'</a></div>'; }).join('')+
@@ -856,8 +867,7 @@ function resultado(){
   el.innerHTML=h;
   /* shortcut: o download usa a impressão do navegador (Salvar como PDF); trocar por PDF gerado se o Felipe quiser um arquivo com layout próprio */
   $('#pdf').onclick=function(){ custom('ResultadoDownload',{perfil:r.perfil}); window.print(); };
-  el.querySelectorAll('[data-bonus]').forEach(function(a){ a.onclick=function(e){ var b=CONFIG.bonus[a.dataset.bonus];
-    if(!b.url){ e.preventDefault(); toast('Link em configuração'); return; } custom('BonusClique',{bonus:b.titulo,perfil:r.perfil}); }; });
+  el.querySelectorAll('[data-bonus]').forEach(function(a){ a.onclick=function(){ custom('BonusClique',{bonus:a.textContent,perfil:r.perfil}); }; });
   custom('ResultadoVisto',{perfil:r.perfil,reserva:r.reserva});
 }
 if(PREV){ /* autoteste da regra: só roda no modo preview */
