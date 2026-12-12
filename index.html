@@ -28,7 +28,7 @@ button{font:inherit;color:inherit}
 
 /* topo */
 .top{position:sticky;top:0;z-index:5;padding:14px 0 10px;background:linear-gradient(var(--bg) 72%,transparent)}
-.top::before{content:"";position:absolute;inset:0 -100vw;background:inherit;z-index:-1}
+.top::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:inherit;z-index:-1}
 .top .logo{display:block;height:15px;margin:2px auto 0}
 .bar{height:6px;border-radius:9px;background:rgba(242,246,238,.1);overflow:hidden;margin-top:12px;opacity:0;transition:opacity .3s}
 .bar.on{opacity:1}
@@ -66,12 +66,13 @@ h2{font-size:clamp(23px,6.2vw,29px)}
 .opt:active{transform:scale(.98)}
 .opt .ic{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(242,246,238,.06);display:grid;place-items:center;font-size:21px}
 .opt .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.opt:not(.big) .tx:first-child{padding-left:36px}
 .opt .ck{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;transition:.2s}
 .opt.sel{border-color:var(--lime);background:linear-gradient(90deg,rgba(168,230,58,.18),rgba(168,230,58,.06))}
 .opt.sel .ck{background:var(--lime);border-color:var(--lime)}
 .opt.sel .ck::after{content:"";width:6px;height:10px;border:solid #0E2213;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .opt.big{flex-direction:column;justify-content:center;text-align:center;padding:18px 10px;gap:8px}
-.opt.big .ic{width:56px;height:56px;font-size:30px;border-radius:50%}
+.opt.big .ic{width:56px;height:56px;font-size:30px;border-radius:50%;color:var(--lime);font-family:system-ui,sans-serif}
 .opt.big .ck{position:absolute;top:10px;right:10px}
 .ripple{position:absolute;border-radius:50%;background:rgba(168,230,58,.35);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
 @keyframes rip{to{transform:scale(4);opacity:0}}
@@ -335,7 +336,7 @@ var CONFIG = {
   leadWebhook: '',          // URL do painel de leads (Apps Script, ver painel/painel.gs). Recebe nome, e-mail, WhatsApp, perfil, respostas e UTMs em JSON. Vazio = o lead só segue para o checkout
 
   // Imagens: hoje apontam para o site do quiz original. O ideal é copiar os arquivos para a hospedagem desta página e trocar a base.
-  base: 'https://lp.notoriusinvestimentos.com.br',
+  base: '.',   // imagens ficam na pasta quiz/ deste site
   logo: '/quiz/logo-app.png',
   fotoFelipe: '/quiz/felipe.jpg',
   depoimentos: ['/quiz/dep-carlla.jpg','/quiz/dep-marco.jpg','/quiz/dep-grupo.jpg','/quiz/dep-fernando.jpg','/quiz/dep-joao.jpg'],
@@ -355,39 +356,39 @@ var CONFIG = {
 /* Capa. Use *asteriscos* para destacar em verde.
    modo 'botao' = capa com botão. modo 'pergunta' = a capa já abre com a pergunta de "onde está seu dinheiro" (preencha opcoes). */
 var CAPA = {
-  prova: 'Raio-X do patrimônio · 2 minutos',
-  titulo: 'Seu patrimônio está *protegido* ou preso ao risco Brasil?',
-  subtitulo: 'Responda 2 minutos de perguntas e veja os *5 ativos* que fazem sentido para o seu perfil, com até quanto vale pagar em cada um.',
-  midia: 'mockup',          // 'mockup' | 'imagem' | 'video'
+  prova: 'Leva 2 minutos',
+  titulo: 'As *5 grandes oportunidades* de investimento do momento para você',
+  subtitulo: 'A Notorius Wealth, uma das maiores gestoras de investimentos do Brasil, vai selecionar as *5 melhores oportunidades* de investimento para você agora, com base na sua realidade e no momento atual.',
+  midia: '',          // 'mockup' | 'imagem' | 'video'
   imagem: '', video: '', imagem_tam: 'grande',
   modo: 'botao',
-  botao: 'Fazer meu Raio-X agora',
+  botao: 'Descobrir as 5 melhores oportunidades de investimento para mim',
   pergunta: '', opcoes: [], animar: false,   // opcoes: [{emoji:'🏦', texto:'Poupança ou banco grande'}, ...]
-  nota: 'Feito pelo Felipe Guimarães, analista CNPI · Resultado na hora'
+  nota: ''
 };
 
 /* ============ CONTEÚDO (igual ao quiz original) ============ */
 var S = [
  {id:'abertura', type:'hero'},
- {id:'p1', type:'q', lbl:'Sobre você', t:'Você é:', big:true, o:[['Homem','🙋‍♂️'],['Mulher','🙋‍♀️']]},
- {id:'p2', type:'q', lbl:'Sobre você', t:'Qual a sua idade?', o:[['18 a 29','🌱'],['30 a 39','🚀'],['40 a 49','🏛️'],['50+','🏆']]},
- {id:'p3', type:'q', lbl:'Seu dinheiro hoje', t:'Onde está a maior parte do seu dinheiro hoje?', hint:'Pense onde está a maior parte, não tudo.', o:[['Poupança ou banco grande','🏦'],['Renda fixa em corretora','📄'],['Ações e fundos no Brasil','📈'],['Já tenho parte no exterior','🌎']]},
- {id:'p4', type:'q', lbl:'Quem decide', t:'Quem decide onde você investe?', o:[['Gerente do banco','👔'],['Assessor','🤝'],['Eu, pesquisando sozinho','🔎'],['Sigo dicas da internet','📱']],
+ {id:'p1', type:'q', lbl:'Sobre você', t:'Você é:', big:true, o:[['Homem','\u2642\uFE0E'],['Mulher','\u2640\uFE0E']]},
+ {id:'p2', type:'q', lbl:'Sobre você', t:'Qual a sua idade?', o:[['18 a 29',''],['30 a 39',''],['40 a 49',''],['50+','']]},
+ {id:'p3', type:'q', lbl:'Seu dinheiro hoje', t:'Onde está a maior parte do seu dinheiro hoje?', hint:'Pense onde está a maior parte, não tudo.', o:[['Poupança ou banco grande',''],['Renda fixa em corretora',''],['Ações e fundos no Brasil',''],['Já tenho parte no exterior','']]},
+ {id:'p4', type:'q', lbl:'Quem decide', t:'Quem decide onde você investe?', o:[['Gerente do banco',''],['Assessor',''],['Eu, pesquisando sozinho',''],['Sigo dicas da internet','']],
    fb:{'Gerente do banco':'Muita gente começa assim. Mais à frente você vai ver <b>quanto isso pesa</b> no seu diagnóstico.','Assessor':'Anotado. Vamos ver se essa orientação está <b>protegendo o seu patrimônio</b>.','Eu, pesquisando sozinho':'Autonomia é ótimo. O risco é decidir <b>sem um critério claro</b>.','Sigo dicas da internet':'Cuidado: <b>dica não conhece o seu perfil</b>.'}},
- {id:'p5', type:'q', lbl:'Proteção', t:'Quanto do seu patrimônio está fora do Brasil?', hint:'Ações, ETFs, conta em dólar ou qualquer investimento fora do país.', o:[['Nada','0️⃣'],['Menos de 10%','🤏'],['10% a 30%','⚖️'],['Mais de 30%','🌐']]},
- {id:'p7', type:'q', lbl:'Proteção', t:'Se o dólar subir 20% nos próximos 12 meses, o que acontece com o seu patrimônio?', o:[['Perco poder de compra','📉'],['Não sei dizer','🤷'],['Estou protegido','🛡️']]},
+ {id:'p5', type:'q', lbl:'Proteção', t:'Quanto do seu patrimônio está fora do Brasil?', hint:'Ações, ETFs, conta em dólar ou qualquer investimento fora do país.', o:[['Nada',''],['Menos de 10%',''],['10% a 30%',''],['Mais de 30%','']]},
+ {id:'p7', type:'q', lbl:'Proteção', t:'Se o dólar subir 20% nos próximos 12 meses, o que acontece com o seu patrimônio?', o:[['Perco poder de compra',''],['Não sei dizer',''],['Estou protegido','']]},
  {id:'dolar', type:'dolar'},
- {id:'p6', type:'q', lbl:'O que te preocupa', t:'O que mais te preocupa hoje?', hint:'Escolha a principal.', o:[['Risco Brasil e contas públicas','🇧🇷'],['Real perdendo valor','💸'],['Não saber se meus investimentos são bons','❓'],['Perder dinheiro na bolsa','🎢']]},
- {id:'p8', type:'q', lbl:'Como você se sente', t:'Quando olha seus investimentos, você se sente:', o:[['Perdido com tantas opções','🌀'],['Inseguro','😬'],['Travado, com dinheiro parado','🧊'],['Confiante, mas quero melhorar','💪']],
+ {id:'p6', type:'q', lbl:'O que te preocupa', t:'O que mais te preocupa hoje?', hint:'Escolha a principal.', o:[['Risco Brasil e contas públicas',''],['Real perdendo valor',''],['Não saber se meus investimentos são bons',''],['Perder dinheiro na bolsa','']]},
+ {id:'p8', type:'q', lbl:'Como você se sente', t:'Quando olha seus investimentos, você se sente:', o:[['Perdido com tantas opções',''],['Inseguro',''],['Travado, com dinheiro parado',''],['Confiante, mas quero melhorar','']],
    fb:{'Perdido com tantas opções':'Isso é mais comum do que parece. Em geral <b>falta método, não informação</b>.','Inseguro':'Segurança vem de <b>entender o porquê</b> de cada ativo.','Travado, com dinheiro parado':'Dinheiro parado <b>também tem custo</b>.','Confiante, mas quero melhorar':'Ótimo. Vamos ver <b>onde dá para melhorar</b>.'}},
- {id:'p9', type:'q', lbl:'O que te trava', t:'O que mais te impede de investir melhor?', o:[['Não sei quais ativos escolher','🧩'],['Falta de tempo para analisar','⏳'],['Medo de errar','😰'],['Não confio em quem me orienta','🙅']], confetti:true},
+ {id:'p9', type:'q', lbl:'O que te trava', t:'O que mais te impede de investir melhor?', o:[['Não sei quais ativos escolher',''],['Falta de tempo para analisar',''],['Medo de errar',''],['Não confio em quem me orienta','']], confetti:true},
  {id:'quebra', type:'quebra'},
  {id:'demo', type:'demo'},
- {id:'desejo', type:'q', lbl:'Onde você quer chegar', t:'Daqui a 5 anos, o que você quer que seja verdade sobre o seu patrimônio?', o:[['Ter uma parte protegida em dólar','💵'],['Não depender do gerente para decidir','🗝️'],['Saber por que tenho cada ativo','🎯'],['Estar protegido se o Brasil piorar','🛡️']]},
+ {id:'desejo', type:'q', lbl:'Onde você quer chegar', t:'Daqui a 5 anos, o que você quer que seja verdade sobre o seu patrimônio?', o:[['Ter uma parte protegida em dólar',''],['Não depender do gerente para decidir',''],['Saber por que tenho cada ativo',''],['Estar protegido se o Brasil piorar','']]},
  {id:'p10', type:'q', lbl:'Seu momento', t:'Quanto você tem investido hoje?', hint:'Fica só entre a gente. Serve para entender o seu momento.', o:[['Até R$ 10 mil','1'],['R$ 10 a 50 mil','2'],['R$ 50 a 200 mil','3'],['R$ 200 mil a 1 milhão','4'],['Acima de R$ 1 milhão','5']], num:true},
- {id:'reserva', type:'q', lbl:'Seu momento', t:'Você já tem uma reserva de emergência?', hint:'Dinheiro guardado para imprevistos, que cobre pelo menos 6 meses das suas contas.', o:[['Sim, já tenho','✅'],['Ainda não tenho','⏳']]},
+ {id:'reserva', type:'q', lbl:'Seu momento', t:'Você já tem uma reserva de emergência?', hint:'Dinheiro guardado para imprevistos, que cobre pelo menos 6 meses das suas contas.', o:[['Sim, já tenho',''],['Ainda não tenho','']]},
  {id:'deps', type:'deps'},
- {id:'p11', type:'q', lbl:'Última pergunta', t:'Se você recebesse hoje 5 ativos selecionados para o seu perfil, começaria a investir nesta semana?', o:[['Sim','✅'],['Sim, se eu entender o porquê de cada um','🧠']]},
+ {id:'p11', type:'q', lbl:'Última pergunta', t:'Se você recebesse hoje 5 ativos selecionados para o seu perfil, começaria a investir nesta semana?', o:[['Sim',''],['Sim, se eu entender o porquê de cada um','']]},
  {id:'analise', type:'analise'},
  {id:'captura', type:'captura'},
  {id:'raiox', type:'raiox'},
@@ -524,7 +525,7 @@ function opts(s){
   var two=s.big, h='<div class="opts'+(two?' two':'')+'">';
   s.o.forEach(function(o,k){
     var ic = s.num ? '<span style="font-family:Archivo;font-weight:800;font-size:16px;color:var(--lime)">'+o[1]+'</span>' : o[1];
-    h+='<button class="opt'+(two?' big':'')+'" style="animation-delay:'+(80+k*60)+'ms" data-v="'+esc(o[0])+'"><span class="ic">'+ic+'</span><span class="tx">'+esc(o[0])+'</span><span class="ck"></span></button>';
+    h+='<button class="opt'+(two?' big':'')+'" style="animation-delay:'+(80+k*60)+'ms" data-v="'+esc(o[0])+'">'+(ic?'<span class="ic">'+ic+'</span>':'')+'<span class="tx">'+esc(o[0])+'</span><span class="ck"></span></button>';
   });
   return h+'</div><div class="fbx"></div>';
 }
@@ -587,7 +588,7 @@ var VIEWS = {
  },
  quebra:function(){
   var q=QUEBRA[A.p9]||QUEBRA['Não sei quais ativos escolher'];
-  return '<div class="bigic">'+q[0]+'</div><div class="lbl">Sobre o que te trava</div><h2>'+q[1]+'</h2><p class="quote">'+q[2]+'</p>'+
+  return '<div class="lbl">Sobre o que te trava</div><h2>'+q[1]+'</h2><p class="quote">'+q[2]+'</p>'+
    '<div class="author"><img src="'+img(CONFIG.fotoFelipe)+'" alt=""><div><b>Felipe Guimarães</b><span>Analista CNPI</span></div></div><button class="btn pulse" data-next>Continuar</button>';
  },
  demo:function(){
