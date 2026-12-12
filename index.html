@@ -847,9 +847,16 @@ function resultado(){
     return;
   }
   var r=recomendacao(perfil,temRes), DOC=QS.get('doc')==='1';   // doc=1: versão sem nome, usada para gerar os PDFs da área de membros
+  var temB=function(b){ return b.url||CONFIG.bonusIlustrar; };
+  var bon=function(b,i){ return '<div class="box noprint"><span class="tag">Bônus '+(i+1)+'</span><h3 style="text-align:left">'+esc(b.titulo)+'</h3>'+(b.video?videoHtml(b.video):(i===0&&!b.url?'<div class="vid">▶ Vídeo do bônus (exemplo)</div>':''))+
+     (b.texto?'<p class="hint" style="margin:10px 0 0;max-width:none">'+esc(b.texto)+'</p>':'')+
+     ((b.beneficios||[]).length?'<ul class="oc-l" style="margin-top:14px">'+b.beneficios.map(function(x){return '<li><span class="ok">✓</span><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
+     '<a class="btn" data-bonus="'+i+'" '+(b.url?'href="'+esc(b.url)+'" target="_blank" rel="noopener"':'href="#" data-vazio="1"')+'>'+esc(b.botao)+'</a></div>'; };
+  var topo=!DOC && CONFIG.bonus[0] && temB(CONFIG.bonus[0]), T=topo?'h2':'h1';   // bônus 1 (Kraken) aparece antes da recomendação
   var h='<div class="ponly">Notorius Wealth · Raio-X do patrimônio</div>'+
+   (topo?'<div class="noprint"><h1>'+(nome?esc(nome)+', sua':'Sua')+' recomendação <span class="hl">está pronta</span></h1><p class="sub">Mas antes, veja este bônus que separamos para você.</p>'+bon(CONFIG.bonus[0],0)+'</div>':'')+
    (DOC ? '<h1>Resultado: <span class="hl">'+NOMEP[r.perfil]+'</span>, '+(r.reserva?'com':'sem')+' reserva</h1><p class="sub">Se o seu resultado no Raio-X foi <b>'+rotulo(r)+'</b>, estes são os seus 5 ativos.</p>'
-        : '<h1>'+(nome?esc(nome)+', estes':'Estes')+' são os seus <span class="hl">5 ativos</span></h1><p class="sub"><b style="color:var(--ink)">'+rotulo(r)+'</b></p>')+
+        : '<'+T+(topo?' style="margin-top:34px"':'')+'>'+(nome&&!topo?esc(nome)+', estes':'Estes')+' são os seus <span class="hl">5 ativos</span></'+T+'><p class="sub"><b style="color:var(--ink)">'+rotulo(r)+'</b></p>')+
    '<p class="quote" style="font-size:15px;margin-top:14px">'+DIAG[r.perfil]+'</p>'+
    (r.ajustado?'<div class="fb">Suas respostas indicam perfil <b>arrojado</b>. Como você ainda não tem reserva de emergência, a recomendação segue a do perfil <b>moderado</b>.</div>':'')+
    (r.reserva?'':'<div class="fb"><b>Reserva primeiro.</b> Monte a sua reserva de emergência no Tesouro Selic antes de comprar os outros ativos.</div>')+
@@ -858,10 +865,7 @@ function resultado(){
   h+='</div>'+
    '<button class="btn noprint" id="pdf">Baixar minha recomendação</button>'+
    '<p class="fine noprint">Na janela que abrir, escolha “Salvar como PDF”.</p>'+
-   CONFIG.bonus.filter(function(b){ return b.url||CONFIG.bonusIlustrar; }).map(function(b,i){ return '<div class="box noprint"><span class="tag">Bônus '+(i+1)+'</span><h3 style="text-align:left">'+esc(b.titulo)+'</h3>'+(b.video?videoHtml(b.video):(i===0&&!b.url?'<div class="vid">▶ Vídeo do bônus (exemplo)</div>':''))+
-     (b.texto?'<p class="hint" style="margin:10px 0 0;max-width:none">'+esc(b.texto)+'</p>':'')+
-     ((b.beneficios||[]).length?'<ul class="oc-l" style="margin-top:14px">'+b.beneficios.map(function(x){return '<li><span class="ok">✓</span><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
-     '<a class="btn" data-bonus="'+i+'" '+(b.url?'href="'+esc(b.url)+'" target="_blank" rel="noopener"':'href="#" data-vazio="1"')+'>'+esc(b.botao)+'</a></div>'; }).join('')+
+   CONFIG.bonus.map(function(b,i){ return (i===0&&topo)||!temB(b) ? '' : bon(b,i); }).join('')+
    '<div class="author noprint"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI · Cofundador da Notorius Wealth</span></div></div>'+
    '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'São ativos que a Notorius considera interessantes para o seu perfil no momento atual, sem percentual de alocação. Rentabilidade passada não é garantia de rentabilidade futura.</div>';
   el.innerHTML=h;
