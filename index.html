@@ -45,6 +45,7 @@ button{font:inherit;color:inherit}
 h1,h2{font-family:'Archivo';font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(26px,7.2vw,36px)}
 h2{font-size:clamp(23px,6.2vw,29px)}
+h2.one{font-size:clamp(17px,5.3vw,27px);white-space:nowrap}
 .sub{color:var(--ink2);margin:12px auto 0;font-size:15.5px;max-width:42ch;text-wrap:pretty}
 .hint{color:var(--muted);margin:10px auto 0;font-size:13.5px;max-width:40ch}
 .hl{color:var(--lime)}
@@ -379,16 +380,13 @@ var S = [
  {id:'p7', type:'q', lbl:'Proteção', t:'Se o dólar subir 20% nos próximos 12 meses, o que acontece com o seu patrimônio?', o:[['Perco poder de compra',''],['Não sei dizer',''],['Estou protegido','']]},
  {id:'dolar', type:'dolar'},
  {id:'p6', type:'q', lbl:'O que te preocupa', t:'O que mais te preocupa hoje?', hint:'Escolha a principal.', o:[['Risco Brasil e contas públicas',''],['Real perdendo valor',''],['Não saber se meus investimentos são bons',''],['Perder dinheiro na bolsa','']]},
- {id:'p8', type:'q', lbl:'Como você se sente', t:'Quando olha seus investimentos, você se sente:', o:[['Perdido com tantas opções',''],['Inseguro',''],['Travado, com dinheiro parado',''],['Confiante, mas quero melhorar','']],
+ {id:'p8', type:'q', lbl:'Como você se sente', t:'Seus investimentos te deixam:', one:true, o:[['Perdido com tantas opções',''],['Inseguro',''],['Travado, com dinheiro parado',''],['Confiante, mas quero melhorar','']],
    fb:{'Perdido com tantas opções':'Isso é mais comum do que parece. Em geral <b>falta método, não informação</b>.','Inseguro':'Segurança vem de <b>entender o porquê</b> de cada ativo.','Travado, com dinheiro parado':'Dinheiro parado <b>também tem custo</b>.','Confiante, mas quero melhorar':'Ótimo. Vamos ver <b>onde dá para melhorar</b>.'}},
  {id:'p9', type:'q', lbl:'O que te trava', t:'O que mais te impede de investir melhor?', o:[['Não sei quais ativos escolher',''],['Falta de tempo para analisar',''],['Medo de errar',''],['Não confio em quem me orienta','']], confetti:true},
  {id:'quebra', type:'quebra'},
- {id:'demo', type:'demo'},
  {id:'desejo', type:'q', lbl:'Onde você quer chegar', t:'Daqui a 5 anos, o que você quer que seja verdade sobre o seu patrimônio?', o:[['Ter uma parte protegida em dólar',''],['Não depender do gerente para decidir',''],['Saber por que tenho cada ativo',''],['Estar protegido se o Brasil piorar','']]},
  {id:'p10', type:'q', lbl:'Seu momento', t:'Quanto você tem investido hoje?', hint:'Fica só entre a gente. Serve para entender o seu momento.', o:[['Até R$ 10 mil','1'],['R$ 10 a 50 mil','2'],['R$ 50 a 200 mil','3'],['R$ 200 mil a 1 milhão','4'],['Acima de R$ 1 milhão','5']], num:true},
  {id:'reserva', type:'q', lbl:'Seu momento', t:'Você já tem uma reserva de emergência?', hint:'Dinheiro guardado para imprevistos, que cobre pelo menos 6 meses das suas contas.', o:[['Sim, já tenho',''],['Ainda não tenho','']]},
- {id:'deps', type:'deps'},
- {id:'p11', type:'q', lbl:'Última pergunta', t:'Se você recebesse hoje 5 ativos selecionados para o seu perfil, começaria a investir nesta semana?', o:[['Sim',''],['Sim, se eu entender o porquê de cada um','']]},
  {id:'analise', type:'analise'},
  {id:'captura', type:'captura'},
  {id:'raiox', type:'raiox'},
@@ -524,7 +522,7 @@ function render(){
 function opts(s){
   var two=s.big, h='<div class="opts'+(two?' two':'')+'">';
   s.o.forEach(function(o,k){
-    var ic = s.num ? '<span style="font-family:Archivo;font-weight:800;font-size:16px;color:var(--lime)">'+o[1]+'</span>' : o[1];
+    var ic = s.num ? '' : o[1];
     h+='<button class="opt'+(two?' big':'')+'" style="animation-delay:'+(80+k*60)+'ms" data-v="'+esc(o[0])+'">'+(ic?'<span class="ic">'+ic+'</span>':'')+'<span class="tx">'+esc(o[0])+'</span><span class="ck"></span></button>';
   });
   return h+'</div><div class="fbx"></div>';
@@ -573,7 +571,7 @@ var VIEWS = {
   return h+nota+'<div class="stk-sp"></div>';
  },
  q:function(s){
-  return '<div class="lbl">'+s.lbl+'</div><h2>'+s.t+'</h2>'+(s.hint?'<p class="hint">'+s.hint+'</p>':'')+opts(s);
+  return '<div class="lbl">'+s.lbl+'</div><h2'+(s.one?' class="one"':'')+'>'+s.t+'</h2>'+(s.hint?'<p class="hint">'+s.hint+'</p>':'')+opts(s);
  },
  dolar:function(){
   var p5=A.p5||'Nada', d=DOLAR[p5]||DOLAR['Nada'], baixo=(p5==='Nada'||p5==='Menos de 10%');
