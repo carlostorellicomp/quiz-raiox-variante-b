@@ -346,6 +346,7 @@ var CONFIG = {
   // Bônus: aparecem na oferta e na página de obrigado (?r=1 no fim do link, é a página que a Kiwify abre depois do pagamento).
   // url vazio = o botão avisa que o link está em configuração. beneficios (lista de frases) e video (YouTube, embed do Vimeo ou .mp4) são opcionais.
   // Os mesmos links precisam estar em painel/painel.gs (BONUS) para irem no e-mail.
+  bonusIlustrar: true,   // true = mostra os bônus mesmo sem link, com vídeo e botão de exemplo. Troque para false antes de divulgar se os links ainda não existirem.
   bonus: [
     {titulo:'Conta na Kraken com benefícios', texto:'Seu link da Kraken, com benefícios para quem chega pela Notorius.', beneficios:[], video:'', url:'', botao:'Abrir minha conta na Kraken'},
     {titulo:'Comunidade Investidor Caixa Grossa', texto:'Seu acesso à comunidade Investidor Caixa Grossa.', beneficios:[], video:'', url:'', botao:'Entrar na comunidade'}
@@ -857,16 +858,16 @@ function resultado(){
   h+='</div>'+
    '<button class="btn noprint" id="pdf">Baixar minha recomendação</button>'+
    '<p class="fine noprint">Na janela que abrir, escolha “Salvar como PDF”.</p>'+
-   CONFIG.bonus.filter(function(b){ return b.url; }).map(function(b,i){ return '<div class="box noprint"><span class="tag">Bônus '+(i+1)+'</span><h3 style="text-align:left">'+esc(b.titulo)+'</h3>'+videoHtml(b.video)+
+   CONFIG.bonus.filter(function(b){ return b.url||CONFIG.bonusIlustrar; }).map(function(b,i){ return '<div class="box noprint"><span class="tag">Bônus '+(i+1)+'</span><h3 style="text-align:left">'+esc(b.titulo)+'</h3>'+(b.video?videoHtml(b.video):(i===0&&!b.url?'<div class="vid">▶ Vídeo do bônus (exemplo)</div>':''))+
      (b.texto?'<p class="hint" style="margin:10px 0 0;max-width:none">'+esc(b.texto)+'</p>':'')+
      ((b.beneficios||[]).length?'<ul class="oc-l" style="margin-top:14px">'+b.beneficios.map(function(x){return '<li><span class="ok">✓</span><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
-     '<a class="btn" data-bonus="'+i+'" href="'+esc(b.url||'#')+'" target="_blank" rel="noopener">'+esc(b.botao)+'</a></div>'; }).join('')+
+     '<a class="btn" data-bonus="'+i+'" '+(b.url?'href="'+esc(b.url)+'" target="_blank" rel="noopener"':'href="#" data-vazio="1"')+'>'+esc(b.botao)+'</a></div>'; }).join('')+
    '<div class="author noprint"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI · Cofundador da Notorius Wealth</span></div></div>'+
    '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'São ativos que a Notorius considera interessantes para o seu perfil no momento atual, sem percentual de alocação. Rentabilidade passada não é garantia de rentabilidade futura.</div>';
   el.innerHTML=h;
   /* shortcut: o download usa a impressão do navegador (Salvar como PDF); trocar por PDF gerado se o Felipe quiser um arquivo com layout próprio */
   $('#pdf').onclick=function(){ custom('ResultadoDownload',{perfil:r.perfil}); window.print(); };
-  el.querySelectorAll('[data-bonus]').forEach(function(a){ a.onclick=function(){ custom('BonusClique',{bonus:a.textContent,perfil:r.perfil}); }; });
+  el.querySelectorAll('[data-bonus]').forEach(function(a){ a.onclick=function(ev){ if(a.dataset.vazio){ ev.preventDefault(); toast('Link em configuração'); return; } custom('BonusClique',{bonus:a.textContent,perfil:r.perfil}); }; });
   custom('ResultadoVisto',{perfil:r.perfil,reserva:r.reserva});
 }
 if(PREV){ /* autoteste da regra: só roda no modo preview */
