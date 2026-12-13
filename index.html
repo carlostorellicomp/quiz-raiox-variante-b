@@ -336,7 +336,7 @@ var CONFIG = {
 
   // Página de upsell (?u=1 no fim do link). É a página de obrigado da Kiwify no funil pago e o fim do quiz no funil gratuito.
   // checkout vazio = o botão avisa que o link está em configuração. precoDe vazio = mostra só o preço.
-  // minutos = tempo do contador. Quando zera, a oferta some desta página (não reinicia ao recarregar). 0 = sem contador.
+  // minutos = tempo do contador. Quem sai e volta encontra o tempo que faltava; quando zera, recomeça. 0 = sem contador.
   upsell: {titulo:'Salve-se Quem Puder', texto:'Descrição do produto (exemplo).', itens:[], minutos:10, precoDe:'', preco:'R$ 60,00', checkout:'', botao:'Quero aproveitar esta oferta'},
 
   pixelId: '',              // ID do Pixel da Meta. Vazio = nenhum evento é enviado
@@ -910,14 +910,13 @@ function upsell(){
     location.href=c.toString(); };
   custom('UpsellVisto',{funil:QS.get('funil')||'principal'});
   if(u.minutos && $('#upt')){
-    /* o início fica salvo neste aparelho: recarregar a página não reinicia o contador. No preview não salva. */
+    /* o início fica salvo neste aparelho: quem volta vê o tempo que faltava. Ao zerar, recomeça. No preview não salva. */
     var K='ntrQuiz_up', t0=0; try{ t0=PREV?0:+localStorage.getItem(K)||0; }catch(e){}
     if(!t0){ t0=Date.now(); if(!PREV) try{ localStorage.setItem(K,t0); }catch(e){} }
-    var fim=t0+u.minutos*60000, tk=function(){
-      var r=Math.max(0,Math.ceil((fim-Date.now())/1000));
-      if(r<=0){ clearInterval(iv); $('#upbox').outerHTML='<div class="fb" style="max-width:none">Esta oferta encerrou. Suas recomendações continuam a caminho do seu e-mail.</div>'; return; }
+    var dur=u.minutos*60, tk=function(){
+      var r=dur-Math.floor((Date.now()-t0)/1000)%dur;
       $('#upt').textContent=('0'+Math.floor(r/60)).slice(-2)+':'+('0'+r%60).slice(-2);
-    }, iv=setInterval(tk,1000); tk();
+    }; setInterval(tk,1000); tk();
   }
 }
 
