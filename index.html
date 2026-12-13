@@ -191,7 +191,7 @@ h2.one{font-size:clamp(17px,5.3vw,27px);white-space:nowrap}
 /* ===== card de oferta ===== */
 .oc{position:relative;margin-top:22px;padding:30px 20px 20px;border-radius:22px;background:linear-gradient(180deg,#1E3F26,#16301D);border:2px solid var(--lime);box-shadow:0 20px 50px -20px rgba(168,230,58,.35);text-align:left}
 .oc-tag{position:absolute;top:-15px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--lime);color:#0E2213;font-family:'Archivo';font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:99px}
-.oc-t{font-family:'Archivo';font-weight:900;font-size:28px;text-align:center;color:var(--lime);margin:0}
+.oc-t{font-family:'Archivo';font-weight:900;font-size:28px;line-height:1.12;text-wrap:balance;text-align:center;color:var(--lime);margin:0}
 .oc-s{text-align:center;color:var(--ink2);font-size:14px;margin:4px 0 16px}
 .oc-l{list-style:none;padding:0;margin:0;display:grid;gap:11px}
 .oc-l li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.35;font-weight:500}
@@ -356,8 +356,8 @@ var CONFIG = {
   // Os mesmos links precisam estar em painel/painel.gs (BONUS) para irem no e-mail.
   bonusIlustrar: true,   // true = mostra os bônus mesmo sem link, com vídeo e botão de exemplo. Troque para false antes de divulgar se os links ainda não existirem.
   bonus: [
-    {titulo:'Conta na Kraken com benefícios', texto:'Seu link da Kraken, com benefícios para quem chega pela Notorius.', beneficios:[], video:'', url:'', botao:'Abrir minha conta na Kraken'},
-    {titulo:'Comunidade Investidor Caixa Grossa', texto:'Seu acesso à comunidade Investidor Caixa Grossa.', beneficios:[], video:'', url:'', botao:'Entrar na comunidade'}
+    {titulo:'Abertura de conta promocional na Kraken', texto:'Utilize o link para ter cashback e bônus em Bitcoin.', beneficios:[], video:'', url:'', botao:'Abrir minha conta na Kraken'},
+    {titulo:'Acesso à comunidade V3 Investimentos', texto:'Tenha acesso a experts de investimento e tire as suas dúvidas.', beneficios:[], video:'', url:'', botao:'Entrar na comunidade'}
   ],
 
   avisoLegal: ''            // texto do aviso legal da Notorius (no original está sem preencher). Vazio = mostra só a linha de rentabilidade passada
@@ -665,7 +665,7 @@ function ofertaCard(){
   var bn=function(t,d){ return '<li><span class="gift">🎁</span><span><b>'+t+'</b>'+(d?'<em>'+d+'</em>':'')+'</span></li>'; };
   return '<div class="oc"><span class="oc-tag">🔥 Oferta especial</span>'+
    '<h3 class="oc-t">'+esc(CONFIG.produto)+'</h3><p class="oc-s">Os 5 ativos do seu perfil, no seu e-mail</p>'+
-   '<ul class="oc-l">'+ck('5 ativos escolhidos para o seu perfil')+ck('O que é cada ativo, em linguagem simples')+ck('Reserva de emergência primeiro, se ainda faltar')+ck('Recomendação em PDF para baixar')+ck('Link da sua recomendação no e-mail, logo após o pagamento')+'</ul>'+
+   '<ul class="oc-l">'+ck('5 ativos escolhidos para o seu perfil')+ck('O que é cada ativo, em linguagem simples')+ck('Reserva de emergência primeiro, se ainda faltar')+ck('Recomendação em PDF para baixar')+ck('Link da sua recomendação no e&#8209;mail, logo após o pagamento')+'</ul>'+
    '<div class="oc-b">Bônus exclusivos</div>'+
    '<ul class="oc-l bon">'+CONFIG.bonus.map(function(b){ return bn(esc(b.titulo),esc(b.texto)); }).join('')+'</ul>'+
    (CONFIG.preco?'<div class="oc-p">'+(CONFIG.precoDe?'<s>De '+CONFIG.precoDe+' por apenas</s>':'<small>Pagamento único</small>')+'<b>'+CONFIG.preco.replace('R$ ','<i>R$</i>')+'</b></div>':'')+
