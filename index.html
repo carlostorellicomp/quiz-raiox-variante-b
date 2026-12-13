@@ -901,9 +901,9 @@ function upsell(){
   var el=document.createElement('div'); el.className='screen'; stage.appendChild(el);
   el.innerHTML='<h1>'+(nome?esc(nome)+', estamos':'Estamos')+' preparando as suas <span class="hl">5 recomendações</span></h1>'+
    '<p class="sub">Nossa equipe está avaliando as suas informações e vai preparar as 5 melhores recomendações para o seu perfil neste momento. Elas chegam no seu e-mail.</p>'+
-   '<ul class="checks" style="margin-top:18px"><li class="on"><i></i>Respostas recebidas</li><li class="on"><i></i>Perfil identificado</li><li><i></i>Recomendações a caminho do seu e-mail</li></ul>'+
-   (u.preco||u.titulo?'<div class="oc" id="upbox"><span class="oc-tag" id="uptag" aria-live="off">'+(u.minutos?'Oferta válida por <b id="upt" style="font-variant-numeric:tabular-nums"></b>':'Só agora')+'</span><p class="oc-s" style="margin-top:0">Enquanto isso, aproveite uma oferta exclusiva para você.</p><h3 class="oc-t">'+esc(u.titulo||'')+'</h3>'+
-     (u.texto?'<p class="oc-s">'+esc(u.texto)+'</p>':'')+
+   '<ul class="checks" style="margin-top:18px"><li class="on"><i></i>Respostas recebidas</li><li class="on"><i></i>Perfil identificado</li><li><i></i>Recomendações a caminho do seu e&#8209;mail</li></ul>'+
+   (u.preco||u.titulo?'<h2 style="margin-top:26px">Enquanto isso, aproveite uma <span class="hl">oferta exclusiva</span></h2><div class="oc" id="upbox" style="margin-top:30px"><span class="oc-tag" id="uptag" aria-live="off">'+(u.minutos?'Oferta válida por <b id="upt" style="font-variant-numeric:tabular-nums"></b>':'Só agora')+'</span><h3 class="oc-t">'+esc(u.titulo||'')+'</h3>'+
+     (u.texto?'<p class="oc-s" style="margin-top:10px;font-size:15px">'+esc(u.texto)+'</p>':'')+
      ((u.itens||[]).length?'<ul class="oc-l">'+u.itens.map(function(x){return '<li><span class="ok">✓</span><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
      (u.preco?'<div class="oc-p">'+(u.precoDe?'<s>De '+esc(u.precoDe)+' por apenas</s>':'<small>Por mais</small>')+'<b>'+esc(u.preco).replace('R$ ','<i>R$</i>')+'</b></div>':'')+
      '<a class="btn pulse" id="up" href="#">'+esc(u.botao||'Quero aproveitar')+'</a><p class="oc-safe">🔒 Compra segura pela Kiwify</p></div>':'')+
