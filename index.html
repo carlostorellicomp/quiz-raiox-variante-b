@@ -336,7 +336,8 @@ var CONFIG = {
 
   // Página de upsell (?u=1 no fim do link). É a página de obrigado da Kiwify no funil pago e o fim do quiz no funil gratuito.
   // checkout vazio = o botão avisa que o link está em configuração. precoDe vazio = mostra só o preço.
-  upsell: {titulo:'Oferta exclusiva', texto:'Descrição da oferta (exemplo).', itens:[], precoDe:'', preco:'R$ 60,00', checkout:'', botao:'Quero aproveitar esta oferta'},
+  // minutos = tempo do contador. Quando zera, a oferta some desta página (não reinicia ao recarregar). 0 = sem contador.
+  upsell: {titulo:'Salve-se Quem Puder', texto:'Descrição do produto (exemplo).', itens:[], minutos:10, precoDe:'', preco:'R$ 60,00', checkout:'', botao:'Quero aproveitar esta oferta'},
 
   pixelId: '',              // ID do Pixel da Meta. Vazio = nenhum evento é enviado
   leadWebhook: '',          // URL do painel de leads (Apps Script, ver painel/painel.gs). Recebe nome, e-mail, WhatsApp, perfil, respostas e UTMs em JSON. Vazio = o lead só segue para o checkout
@@ -895,7 +896,7 @@ function upsell(){
   el.innerHTML='<h1>'+(nome?esc(nome)+', estamos':'Estamos')+' preparando as suas <span class="hl">5 recomendações</span></h1>'+
    '<p class="sub">Nossa equipe está avaliando as suas informações e vai preparar as 5 melhores recomendações para o seu perfil neste momento. Elas chegam no seu e-mail.</p>'+
    '<ul class="checks" style="margin-top:18px"><li class="on"><i></i>Respostas recebidas</li><li class="on"><i></i>Perfil identificado</li><li><i></i>Recomendações a caminho do seu e-mail</li></ul>'+
-   (u.preco||u.titulo?'<div class="oc"><span class="oc-tag">Só agora</span><p class="oc-s" style="margin-top:0">Enquanto isso, aproveite uma oferta exclusiva para você.</p><h3 class="oc-t">'+esc(u.titulo||'')+'</h3>'+
+   (u.preco||u.titulo?'<div class="oc" id="upbox"><span class="oc-tag" id="uptag" aria-live="off">'+(u.minutos?'Oferta válida por <b id="upt" style="font-variant-numeric:tabular-nums"></b>':'Só agora')+'</span><p class="oc-s" style="margin-top:0">Enquanto isso, aproveite uma oferta exclusiva para você.</p><h3 class="oc-t">'+esc(u.titulo||'')+'</h3>'+
      (u.texto?'<p class="oc-s">'+esc(u.texto)+'</p>':'')+
      ((u.itens||[]).length?'<ul class="oc-l">'+u.itens.map(function(x){return '<li><span class="ok">✓</span><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
      (u.preco?'<div class="oc-p">'+(u.precoDe?'<s>De '+esc(u.precoDe)+' por apenas</s>':'<small>Por mais</small>')+'<b>'+esc(u.preco).replace('R$ ','<i>R$</i>')+'</b></div>':'')+
@@ -908,6 +909,16 @@ function upsell(){
     if(lead.nome) c.searchParams.set('name',lead.nome); if(lead.email) c.searchParams.set('email',lead.email); if(lead.tel) c.searchParams.set('phone',lead.tel);
     location.href=c.toString(); };
   custom('UpsellVisto',{funil:QS.get('funil')||'principal'});
+  if(u.minutos && $('#upt')){
+    /* o início fica salvo neste aparelho: recarregar a página não reinicia o contador. No preview não salva. */
+    var K='ntrQuiz_up', t0=0; try{ t0=PREV?0:+localStorage.getItem(K)||0; }catch(e){}
+    if(!t0){ t0=Date.now(); if(!PREV) try{ localStorage.setItem(K,t0); }catch(e){} }
+    var fim=t0+u.minutos*60000, tk=function(){
+      var r=Math.max(0,Math.ceil((fim-Date.now())/1000));
+      if(r<=0){ clearInterval(iv); $('#upbox').outerHTML='<div class="fb" style="max-width:none">Esta oferta encerrou. Suas recomendações continuam a caminho do seu e-mail.</div>'; return; }
+      $('#upt').textContent=('0'+Math.floor(r/60)).slice(-2)+':'+('0'+r%60).slice(-2);
+    }, iv=setInterval(tk,1000); tk();
+  }
 }
 
 if(QS.get('u')==='1') upsell();
