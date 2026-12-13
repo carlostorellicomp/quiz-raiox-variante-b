@@ -270,6 +270,8 @@ h2.one{font-size:clamp(17px,5.3vw,27px);white-space:nowrap}
 .sticky .btn{max-width:484px;margin:0 auto}
 .heroscr .appmock{height:200px}
 .heroscr h1{margin-top:6px}
+.heroscr h1.fit{width:100%;max-width:400px;line-height:1.08;text-wrap:nowrap}
+.heroscr h1.fit>span{display:block;white-space:nowrap;width:max-content;margin:0 auto}
 .screen.heroscr{min-height:calc(100dvh - 70px);display:flex;flex-direction:column;justify-content:center;align-items:center}
 .heroscr>*{max-width:100%;flex:none}.heroscr .opts{width:100%}
 @media(min-height:740px){.heroscr .appmock{height:250px}}
@@ -366,6 +368,7 @@ var CONFIG = {
 var CAPA = {
   prova: 'Leva 2 minutos',
   titulo: 'As *5 grandes oportunidades* de investimento do momento para você',
+  linhas: ['As *5 grandes*','*oportunidades*','de investimento do','momento para você'],   // título em linhas: cada linha ocupa a largura toda. Vazio = usa o titulo acima, com quebra automática
   subtitulo: 'A Notorius Wealth, uma das maiores gestoras de investimentos do Brasil, vai selecionar as *5 melhores oportunidades* de investimento para você agora, com base na sua realidade e no momento atual.',
   midia: '',          // 'mockup' | 'imagem' | 'video'
   imagem: '', video: '', imagem_tam: 'grande',
@@ -567,7 +570,7 @@ var VIEWS = {
   else if(c.midia==='video'&&c.video) midia='<div class="capa-media '+(c.imagem_tam||'grande')+'"><video src="'+esc(c.video)+'" autoplay muted loop playsinline></video></div>';
   else if(c.imagem) midia='<div class="capa-media '+(c.imagem_tam||'grande')+'"><img src="'+esc(c.imagem)+'" alt=""></div>';
   var h=midia+(c.prova?'<div class="lbl"'+(midia?' style="margin-top:14px"':'')+'>'+esc(c.prova)+'</div>':'')+
-   (c.titulo?'<h1>'+md(c.titulo)+'</h1>':'')+(c.subtitulo?'<p class="sub">'+md(c.subtitulo)+'</p>':'');
+   ((c.linhas||[]).length?'<h1 class="fit" aria-label="'+esc(c.titulo.replace(/\*/g,''))+'">'+c.linhas.map(function(l){return '<span aria-hidden="true">'+md(l)+'</span>';}).join('')+'</h1>':(c.titulo?'<h1>'+md(c.titulo)+'</h1>':''))+(c.subtitulo?'<p class="sub">'+md(c.subtitulo)+'</p>':'');
   if(c.modo==='pergunta'&&c.opcoes&&c.opcoes.length){
    h+=(c.pergunta?'<p class="capa-q">'+md(c.pergunta)+'</p>':'')+'<div class="opts capa-opts'+(c.animar?' anim':'')+'">';
    c.opcoes.forEach(function(o,k){ h+='<button class="opt" style="animation-delay:'+(120+k*90)+'ms" data-v="'+esc(o.texto)+'"><span class="ic">'+esc(o.emoji||'')+'</span><span class="tx">'+esc(o.texto)+'</span><span class="ck"></span></button>'; });
@@ -693,6 +696,9 @@ function raioxBody(locked){
 function after(s,el){
   el.querySelectorAll('[data-next]').forEach(function(b){ b.onclick=function(){ next(); }; });
   if(s.type==='hero'){
+    /* cada linha do título cresce até a largura do bloco; refaz quando a fonte carrega e quando a tela muda */
+    var fitT=function(){ var h=el.querySelector('h1.fit'); if(!h) return; [].forEach.call(h.children,function(l){ l.style.fontSize='40px'; l.style.fontSize=Math.min(84,Math.floor(40*h.clientWidth/l.offsetWidth*10)/10)+'px'; }); };
+    fitT(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitT); window.addEventListener('resize',fitT);
     if(!el.querySelector('.capa-opts')) fixo('<button class="btn pulse" id="start">'+esc(CAPA.botao||'Fazer meu Raio-X agora')+'</button>');
     var st0=sticky.querySelector('#start');
     if(st0) st0.onclick=function(ev){ fx(this,ev); custom('QuizInicio'); next(); };
