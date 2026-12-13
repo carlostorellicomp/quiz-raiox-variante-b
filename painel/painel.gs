@@ -26,7 +26,7 @@
  * Depois de editar este código: Implantar > Gerenciar implantações > editar > Versão: "Nova versão". Sem isso a mudança não entra no ar.
  */
 
-var PAGINA = 'https://carlostorellicomp.github.io/quiz-raiox-variante-b/';   // endereço do quiz
+var PAGINA = 'https://raiox.onenegociosdigitais.com/';   // endereço do quiz
 var REMETENTE = 'Notorius Wealth';
 var ABA = 'Leads';
 var STATUS = ['Novo', 'Gratuito', 'Chamado', 'Respondeu', 'Em negociação', 'Comprou', 'Sem interesse'];
