@@ -352,11 +352,12 @@ var CONFIG = {
   carteiras: ['/quiz/cart-1.jpg','/quiz/cart-2.jpg'],
 
   // Bônus: aparecem na oferta e na página de obrigado (?r=1 no fim do link; o link de cada pessoa vai por e-mail).
+  // tituloEntrega (opcional) = título do bônus na página de entrega; na oferta vale o titulo.
   // url vazio = o botão avisa que o link está em configuração. beneficios (lista de frases) e video (YouTube, embed do Vimeo ou .mp4) são opcionais.
   // Os mesmos links precisam estar em painel/painel.gs (BONUS) para irem no e-mail.
   bonusIlustrar: true,   // true = mostra os bônus mesmo sem link, com vídeo e botão de exemplo. Troque para false antes de divulgar se os links ainda não existirem.
   bonus: [
-    {titulo:'Abertura de conta promocional na Kraken', texto:'Utilize o link para ter cashback e bônus em Bitcoin.', beneficios:[], video:'', url:'', botao:'Abrir minha conta na Kraken'},
+    {titulo:'Abertura de conta promocional na Kraken', tituloEntrega:'Abra sua conta com benefícios na Kraken', texto:'Utilize o link para ter cashback e bônus em Bitcoin.', beneficios:[], video:'', url:'', botao:'Abrir minha conta na Kraken'},
     {titulo:'Acesso à comunidade V3 Investimentos', texto:'Tenha acesso a experts de investimento e tire as suas dúvidas.', beneficios:[], video:'', url:'', botao:'Entrar na comunidade'}
   ],
 
@@ -429,16 +430,11 @@ var ATIVOS = {
  'QQQ':['ETF · Nasdaq-100','As 100 maiores empresas não financeiras da Nasdaq, com peso forte em tecnologia.'],
  'HACK':['ETF · cibersegurança','Uma cesta de empresas de segurança digital.'],
  'CELH':['Ação · EUA','Celsius Holdings, empresa de bebidas energéticas. É uma ação individual, com mais oscilação.'],
- 'Bitcoin':['Cripto','A maior criptomoeda do mundo, com oferta limitada. Oscila bastante.'],
- 'Ethereum':['Cripto','A segunda maior criptomoeda, base de aplicações e contratos digitais. Oscila bastante.'],
+ 'Bitcoin':['Cripto','A maior criptomoeda do mundo, com oferta limitada.'],
+ 'Ethereum':['Cripto','A segunda maior criptomoeda, base de aplicações e contratos digitais.'],
  'USDC':['Cripto · dólar digital','Moeda digital lastreada em dólar. Faz o papel de caixa em dólar.']
 };
 /* Diagnóstico de cada perfil: aparece no resultado e no PDF. */
-var DIAG = {
- conservador:'Você prioriza proteger o que já construiu. Por isso a sua lista fica em ativos amplos, que juntam centenas ou milhares de empresas, mais ouro como proteção. Cripto entra em proporção baixa.',
- moderado:'Você aceita alguma oscilação para buscar crescimento. A sua lista junta a base ampla das maiores empresas americanas com tecnologia, e ouro como proteção. Cripto entra com um pouco mais de peso, só em Bitcoin.',
- arrojado:'Você tolera oscilações maiores para buscar mais crescimento, e já tem a reserva de emergência montada. A sua lista inclui uma ação individual e duas criptos, com ouro como proteção.'
-};
 var NOMEP = {conservador:'Conservador',moderado:'Moderado',arrojado:'Arrojado'};
 function rotulo(r){ return 'Perfil '+NOMEP[r.perfil]+' · '+(r.reserva?'com':'sem')+' reserva de emergência'; }
 var RES_SIM = 'Sim, já tenho';
@@ -860,7 +856,7 @@ function resultado(){
   }
   var r=recomendacao(perfil,temRes), DOC=QS.get('doc')==='1';   // doc=1: versão sem nome, usada para gerar os PDFs da área de membros
   var temB=function(b){ return b.url||CONFIG.bonusIlustrar; };
-  var bon=function(b,i){ return '<div class="box noprint"><span class="tag">Bônus '+(i+1)+'</span><h3 style="text-align:left">'+esc(b.titulo)+'</h3>'+(b.video?videoHtml(b.video):(i===0&&!b.url?'<div class="vid">▶ Vídeo do bônus (exemplo)</div>':''))+
+  var bon=function(b,i){ return '<div class="box noprint"><span class="tag">Bônus '+(i+1)+'</span><h3 style="text-align:left">'+esc(b.tituloEntrega||b.titulo)+'</h3>'+(b.video?videoHtml(b.video):(i===0&&!b.url?'<div class="vid">▶ Vídeo do bônus (exemplo)</div>':''))+
      (b.texto?'<p class="hint" style="margin:10px 0 0;max-width:none">'+esc(b.texto)+'</p>':'')+
      ((b.beneficios||[]).length?'<ul class="oc-l" style="margin-top:14px">'+b.beneficios.map(function(x){return '<li><span class="ok">✓</span><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
      '<a class="btn" data-bonus="'+i+'" '+(b.url?'href="'+esc(b.url)+'" target="_blank" rel="noopener"':'href="#" data-vazio="1"')+'>'+esc(b.botao)+'</a></div>'; };
@@ -869,9 +865,7 @@ function resultado(){
   var h='<div class="ponly">Notorius Wealth · Raio-X do patrimônio</div>'+
    (topo?'<div class="noprint"><h1>'+(nome?esc(nome)+', suas':'Suas')+' recomendações <span class="hl">estão abaixo</span></h1><p class="sub">Mas antes, aproveite estes '+CONFIG.bonus.filter(temB).length+' bônus gratuitos.</p>'+CONFIG.bonus.map(function(b,i){ return temB(b)?bon(b,i):''; }).join('')+'</div>':'')+
    (DOC ? '<h1>Resultado: <span class="hl">'+NOMEP[r.perfil]+'</span>, '+(r.reserva?'com':'sem')+' reserva</h1><p class="sub">Se o seu resultado no Raio-X foi <b>'+rotulo(r)+'</b>, estes são os seus 5 ativos.</p>'
-        : '<'+T+(topo?' style="margin-top:34px"':'')+'>'+(nome&&!topo?esc(nome)+', estes':'Estes')+' são os seus <span class="hl">5 ativos</span></'+T+'><p class="sub"><b style="color:var(--ink)">'+rotulo(r)+'</b></p>')+
-   '<p class="quote" style="font-size:15px;margin-top:14px">'+DIAG[r.perfil]+'</p>'+
-   (r.ajustado?'<div class="fb">Suas respostas indicam perfil <b>arrojado</b>. Como você ainda não tem reserva de emergência, a recomendação segue a do perfil <b>moderado</b>.</div>':'')+
+        : '<'+T+(topo?' style="margin-top:34px"':'')+'>'+(nome&&!topo?esc(nome)+', estes':'Estes')+' são os seus <span class="hl">5 ativos</span></'+T+'>')+
    (r.reserva?'':'<div class="fb"><b>Reserva primeiro.</b> Monte a sua reserva de emergência no Tesouro Selic antes de comprar os outros ativos.</div>')+
    '<div class="ra">';
   r.ativos.forEach(function(a,i){ h+='<div class="ra-i"><span class="ra-n">'+(i+1)+'</span><div><b>'+a+'</b><small>'+ATIVOS[a][0]+'</small><p>'+ATIVOS[a][1]+'</p>'+

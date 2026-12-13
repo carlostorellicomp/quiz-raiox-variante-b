@@ -36,7 +36,7 @@ var COLS = ['Data', 'Nome', 'E-mail', 'WhatsApp', 'Chamar', 'Perfil', 'Reserva',
 
 // Bônus que vão no e-mail. Os mesmos links ficam em CONFIG.bonus no index.html. Sem url, o bônus não entra no e-mail.
 var BONUS = [
-  { titulo: 'Abertura de conta promocional na Kraken', texto: 'Utilize o link para ter cashback e bônus em Bitcoin.', url: '', botao: 'Abrir minha conta na Kraken' },
+  { titulo: 'Abra sua conta com benefícios na Kraken', texto: 'Utilize o link para ter cashback e bônus em Bitcoin.', url: '', botao: 'Abrir minha conta na Kraken' },
   { titulo: 'Acesso à comunidade V3 Investimentos', texto: 'Tenha acesso a experts de investimento e tire as suas dúvidas.', url: '', botao: 'Entrar na comunidade' }
 ];
 
@@ -239,9 +239,8 @@ function enviarEmail_(nome, email, rec, pago) {
            '</td><td style="padding:10px 12px;border-bottom:1px solid #e6eadf;color:#55635a;font-size:13px">' + html_(TIPO[a]) + '</td></tr>';
   }).join('');
   var recomendacao =
-    '<p>Perfil <b>' + NOME_PERFIL[rec.perfil] + '</b>, ' + (rec.reserva ? 'com' : 'sem') + ' reserva de emergência. Estes são os seus 5 ativos:</p>' +
+    '<p>Estes são os seus 5 ativos:</p>' +
     '<table style="border-collapse:collapse;width:100%;margin:6px 0 14px">' + itens + '</table>' +
-    (rec.ajustado ? '<p>Suas respostas indicam perfil arrojado. Como você ainda não tem reserva de emergência, a recomendação segue a do perfil moderado.</p>' : '') +
     (rec.reserva ? '' : '<p><b>Reserva primeiro.</b> Monte a sua reserva de emergência no Tesouro Selic antes de comprar os outros ativos.</p>');
   var aviso = '<p style="color:#8a958d;font-size:11.5px;margin-top:24px">São ativos que a Notorius considera interessantes para o seu perfil no momento atual, sem percentual de alocação. Rentabilidade passada não é garantia de rentabilidade futura.</p>';
   var estilo = 'font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#1c2a20;font-size:15px;line-height:1.5';
