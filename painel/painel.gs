@@ -4,11 +4,11 @@
  * Este script recebe duas coisas:
  *   1. O cadastro do quiz (nome, e-mail, WhatsApp, perfil): grava uma linha na aba "Leads", status "Novo".
  *   2. O aviso de compra aprovada da Kiwify: marca o lead como "Comprou" e manda o e-mail
- *      com a recomendação (PDF em anexo) e os bônus.
+ *      com o link da recomendação (PDF em anexo) e os bônus.
  * Quem cadastrou e não comprou fica como "Novo": é a lista do time comercial.
- * Quem entrou pelo funil gratuito (/brigadeiro) fica como "Gratuito": viu o resultado na página, sem pagar e sem e-mail.
+ * Quem entrou pelo funil gratuito (/brigadeiro) fica como "Gratuito" e recebe o e-mail com o link da recomendação já no cadastro, sem pagar.
  * A coluna "Funil" diz por onde o lead entrou: "principal" (pago) ou "brigadeiro" (gratuito).
- * Quem comprou ganha, na coluna "Recomendação", o link da página dele (com o botão de baixar o PDF):
+ * Quem recebeu a entrega ganha, na coluna "Recomendação", o link da página dele (com o botão de baixar o PDF):
  * se o cliente não achar o e-mail, é só copiar esse link e mandar pelo WhatsApp.
  *
  * Instalação (uma vez):
@@ -16,12 +16,12 @@
  *   2. Extensões > Apps Script. Apague o que estiver lá e cole este arquivo inteiro.
  *   3. Preencha os links em BONUS, logo abaixo.
  *   4. Escolha a função "setup" e clique em Executar. Autorize quando o Google pedir.
- *   5. Escolha a função "teste" e clique em Executar: aparece um lead "Comprou" na planilha e chega o e-mail para você.
+ *   5. Escolha a função "teste" e clique em Executar: aparecem dois leads na planilha ("Comprou" e "Gratuito") e chegam dois e-mails para você.
  *   6. Implantar > Nova implantação > tipo "App da Web" > Executar como: "Eu" > Quem pode acessar: "Qualquer pessoa" > Implantar.
  *   7. Copie a URL que termina em /exec e cole em CONFIG.leadWebhook no index.html do quiz.
  *   8. Rode a função "linkKiwify" e copie a URL que aparece no registro de execução.
  *      Na Kiwify: Apps > Webhooks > Criar webhook > cole essa URL > evento "Compra aprovada".
- *   9. Na Kiwify, no produto: página de obrigado = PAGINA + "?r=1".
+ *   9. Na Kiwify, no produto: página de obrigado = PAGINA + "?u=1" (é a página de upsell).
  *
  * Depois de editar este código: Implantar > Gerenciar implantações > editar > Versão: "Nova versão". Sem isso a mudança não entra no ar.
  */
@@ -112,7 +112,7 @@ function tel_(v) {
   return t.length >= 12 && t.length <= 13 ? t : '';
 }
 
-/** Cadastro do quiz: só grava no painel. Tudo que chega aqui vem da internet, nada é usado sem validar. */
+/** Cadastro do quiz: grava no painel; no funil gratuito também manda o e-mail. Tudo que chega aqui vem da internet, nada é usado sem validar. */
 function registrar_(d) {
   var email = email_(d.email), tel = tel_(d.telefone);
   if (!email && !tel) return;
@@ -121,11 +121,27 @@ function registrar_(d) {
   var gratis = FUNIS_GRATIS.indexOf(String(d.funil || '').toLowerCase()) >= 0;
   var funil = gratis ? String(d.funil).toLowerCase() : 'principal';
   var nome = limpa_(d.nome, 60);
-  SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA).appendRow(linha_({
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
+  var enviado = '';
+  if (gratis) {
+    // Um e-mail por endereço: quem refaz o quiz (ou tenta usar o formulário para disparar e-mails) não recebe de novo.
+    var ja = email && sh.getLastRow() > 1 && sh.getRange(2, 1, sh.getLastRow() - 1, COLS.length).getValues().some(function (l) {
+      return String(l[col_('E-mail') - 1]) === email && String(l[col_('E-mail enviado') - 1]).indexOf('Sim') === 0;
+    });
+    if (!email) enviado = 'Não (sem e-mail)';
+    else if (!rec) enviado = 'Não (perfil não encontrado, enviar manualmente)';
+    else if (ja) enviado = 'Sim (já tinha recebido)';
+    else if (MailApp.getRemainingDailyQuota() < 1) enviado = 'Não (cota do dia esgotada, enviar manualmente)';
+    else {
+      try { enviarEmail_(nome, email, rec, false); enviado = 'Sim'; }
+      catch (err) { console.error(err); enviado = 'Erro (enviar manualmente)'; }
+    }
+  }
+  sh.appendRow(linha_({
     nome: nome, email: email, tel: tel, rec: rec, funil: funil, link: gratis && rec ? link_(nome, rec) : '',
     nota: Math.max(0, Math.min(100, parseInt(d.nota, 10) || 0)), investido: limpa_(resp.p10, 40), status: gratis ? 'Gratuito' : 'Novo',
     origem: limpa_(d.utm_source, 80), campanha: limpa_(d.utm_campaign, 120), anuncio: limpa_(d.utm_content, 120),
-    variante: limpa_(d.variante, 40), enviado: '', pedido: ''
+    variante: limpa_(d.variante, 40), enviado: enviado, pedido: ''
   }));
 }
 
@@ -175,7 +191,7 @@ function compra_(d) {
   else if (!rec) enviado = 'Não (perfil não encontrado, enviar manualmente)';
   else if (MailApp.getRemainingDailyQuota() < 1) enviado = 'Não (cota do dia esgotada, enviar manualmente)';
   else {
-    try { enviarEmail_(nome, email, rec); enviado = 'Sim'; }
+    try { enviarEmail_(nome, email, rec, true); enviado = 'Sim'; }
     catch (err) { console.error(err); enviado = 'Erro (enviar manualmente)'; }
   }
 
@@ -214,8 +230,9 @@ function link_(nome, rec) {
          (primeiro ? '&nome=' + encodeURIComponent(primeiro) : '');
 }
 
-function enviarEmail_(nome, email, rec) {
-  var primeiro = nome.replace(/^'/, '').split(' ')[0];
+/** pago = true: e-mail de quem comprou. false: funil gratuito. */
+function enviarEmail_(nome, email, rec, pago) {
+  var primeiro = nome.replace(/^'/, '').split(' ')[0].replace(/[^A-Za-zÀ-ÿ'-]/g, '').slice(0, 30);   // só letras: o nome vem do formulário e entra no assunto do e-mail
   var link = link_(nome, rec);
   var itens = rec.ativos.map(function (a, i) {
     return '<tr><td style="padding:10px 12px;border-bottom:1px solid #e6eadf;font-weight:700;color:#0E2213">' + (i + 1) + '. ' + html_(a) +
@@ -235,9 +252,9 @@ function enviarEmail_(nome, email, rec) {
   var corpo =
     '<div style="' + estilo + '">' +
     '<p>' + (primeiro ? 'Olá, ' + html_(primeiro) + '.' : 'Olá.') + '</p>' +
-    '<p>Seu pagamento foi aprovado. Aqui está o resultado do seu Raio-X do patrimônio.</p>' + recomendacao +
+    '<p>' + (pago ? 'Seu pagamento foi aprovado. ' : '') + 'Suas 5 recomendações estão prontas. Aqui está o resultado do seu Raio-X do patrimônio.</p>' + recomendacao +
     botao_(link, 'Abrir minha recomendação completa') +
-    '<p>Na página você encontra a explicação de cada ativo. A recomendação também vai em PDF, em anexo.</p>' +
+    '<p>Na página você encontra os seus bônus e a explicação de cada ativo. A recomendação também vai em PDF, em anexo.</p>' +
     (bonus ? '<h3 style="margin:26px 0 0;color:#0E2213">Seus bônus</h3>' + bonus : '') +
     '<p>Felipe Guimarães<br><span style="color:#55635a">Analista CNPI · Notorius Wealth</span></p>' + aviso + '</div>';
 
@@ -262,6 +279,10 @@ function teste() {
   });
   if (limpa_('=1+1', 10) !== "'=1+1") throw new Error('Fórmula não foi neutralizada');
   var eu = Session.getActiveUser().getEmail();
+  registrar_({
+    nome: 'Lead Gratuito', email: eu, telefone: '5511988888888', perfil: 'conservador', reserva: true, nota: 60,
+    respostas: {}, funil: 'brigadeiro', variante: 'teste'
+  });
   registrar_({
     nome: 'Lead de Teste', email: eu, telefone: '5511999999999', perfil: 'arrojado', reserva: false, nota: 47,
     respostas: { p10: 'R$ 10 a 50 mil' }, utm_source: 'teste', variante: 'teste'
