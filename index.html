@@ -327,14 +327,14 @@ h2.one{font-size:clamp(17px,5.3vw,27px);white-space:nowrap}
    ===================================================================== */
 var CONFIG = {
   variante: 'variante_b',   // vai no "src" do checkout quando o link do anúncio não traz src, para separar as vendas deste teste
-  produto: 'MPI · Meu Próximo Investimento',
+  produto: 'Raio-X',
   preco: 'R$ 19,97',        // vazio = esconde o bloco de preço
   precoDe: 'R$ 39,90',      // preço "de" da ancoragem. Vazio = mostra só "Pagamento único"
   valor: 19.97,             // mesmo preço em número, para o evento de checkout do Pixel
   checkout: 'https://pay.kiwify.com.br/8Vc1RXI',   // mesmo checkout do quiz original. UTMs, nome e WhatsApp são repassados
   garantia: '',             // ex.: '7 dias de garantia: se não fizer sentido, você pede o reembolso.' (vazio = não mostra)
 
-  funilGratis: 'brigadeiro',   // segundo funil, gratuito: quem entra por /brigadeiro faz o cadastro e vai para a página de upsell, sem pagar. A recomendação chega por e-mail. Vazio = desliga
+  funilGratis: 'brigadeiro',   // segundo funil, gratuito: quem entra por /brigadeiro faz o cadastro e vai para a página de upsell, sem pagar. A recomendação abre pelo botão do upsell. Vazio = desliga
 
   // Página de upsell (?u=1 no fim do link). É a página de obrigado da Kiwify no funil pago e o fim do quiz no funil gratuito.
   // checkout vazio = o botão avisa que o link está em configuração. precoDe vazio = mostra só o preço.
@@ -351,10 +351,10 @@ var CONFIG = {
   depoimentos: ['/quiz/dep-carlla.jpg','/quiz/dep-marco.jpg','/quiz/dep-grupo.jpg','/quiz/dep-fernando.jpg','/quiz/dep-joao.jpg'],
   carteiras: ['/quiz/cart-1.jpg','/quiz/cart-2.jpg'],
 
-  // Bônus: aparecem na oferta e na página de obrigado (?r=1 no fim do link; o link de cada pessoa vai por e-mail).
+  // Bônus: aparecem na oferta e na página de obrigado (?r=1 no fim do link; o upsell tem o botão para ela).
   // tituloEntrega (opcional) = título do bônus na página de entrega; na oferta vale o titulo.
   // url vazio = o botão avisa que o link está em configuração. beneficios (lista de frases) e video (YouTube, embed do Vimeo ou .mp4) são opcionais.
-  // Os mesmos links precisam estar em painel/painel.gs (BONUS) para irem no e-mail.
+  // painel/painel.gs (BONUS) tem uma cópia destes links, usada só se o painel de e-mail for ligado.
   bonusIlustrar: true,   // true = mostra os bônus mesmo sem link, com vídeo e botão de exemplo. Troque para false antes de divulgar se os links ainda não existirem.
   bonus: [
     {titulo:'Abertura de conta promocional na Kraken', tituloEntrega:'Abra sua conta com benefícios na Kraken', texto:'Utilize o link para ter cashback e bônus em Bitcoin.', beneficios:[], video:'', url:'', botao:'Abrir minha conta na Kraken'},
@@ -624,7 +624,7 @@ var VIEWS = {
  },
  captura:function(){
   return '<div class="lbl">Seu Raio-X está pronto</div><h2>Suas <span class="hl">recomendações</span> estão prontas</h2>'+
-   '<p class="sub">Elas vão para o seu e-mail. Preencha seus dados para abrir o seu Raio-X e '+(GRATIS?'liberar o seu acesso gratuito':'garantir o seu desconto')+'.</p>'+
+   '<p class="sub">Preencha seus dados para abrir o seu Raio-X e '+(GRATIS?'liberar o seu acesso gratuito':'garantir o seu desconto')+'.</p>'+
    '<div class="locked"><div class="blurbox">'+raioxBody(true)+'</div><div class="lockmsg"><span>🔒 Bloqueado</span></div></div>'+
    '<form id="cap" novalidate style="margin-top:18px"><div class="field"><input id="nome" autocomplete="given-name" placeholder="Seu nome" value="'+esc(lead.nome||'')+'"></div>'+
    '<div class="field"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Seu melhor e-mail" value="'+esc(lead.email||'')+'"></div>'+
@@ -641,15 +641,15 @@ var VIEWS = {
   var nome = (lead.nome||'').split(' ')[0];
   var t = TITULO[A.p6] || TITULO['Não saber se meus investimentos são bons'];
   return '<div class="lbl">'+(nome?esc(nome)+', seu próximo passo':'Seu próximo passo')+'</div><h1>'+t+'</h1>'+
-   '<p class="sub">Receba <b style="color:var(--ink)">5 ativos escolhidos para o seu perfil</b>, no seu e-mail, com '+CONFIG.bonus.length+' bônus.</p>'+
+   '<p class="sub">Receba <b style="color:var(--ink)">5 ativos escolhidos para o seu perfil</b>, liberados na hora, com '+CONFIG.bonus.length+' bônus.</p>'+
    '<div class="fb" style="max-width:none">Seu resultado: <b>'+rotulo(recomendacao(perfilInv(),A.reserva===RES_SIM))+'</b>.</div>'+
    ofertaCard()+
-   '<div class="box"><h3>Como funciona</h3><div class="flow"><div><span>1</span>Pagamento aprovado</div><em>→</em><div><span>2</span>Link no seu e-mail</div><em>→</em><div><span>3</span>Seus 5 ativos e os bônus</div></div></div>'+
+   '<div class="box"><h3>Como funciona</h3><div class="flow"><div><span>1</span>Pagamento aprovado</div><em>→</em><div><span>2</span>Acesso liberado na hora</div><em>→</em><div><span>3</span>Seus 5 ativos e os bônus</div></div></div>'+
    (CONFIG.carteiras.length?'<div class="box"><h3>Carteiras de clientes da consultoria Notorius</h3><p class="hint" style="text-align:left;margin:0">Quatro clientes, quatro profissões, o mesmo método.</p><div class="carts">'+CONFIG.carteiras.map(function(c){return '<img src="'+img(c)+'" alt="Evolução da carteira de cliente" loading="lazy">';}).join('')+'</div><p class="proofnote" style="text-align:left">Resultados individuais em 12 meses, até 08/01/2026, com autorização. Rentabilidade passada não é garantia de rentabilidade futura.</p></div>':'')+
    (CONFIG.garantia?'<p class="fine" style="font-size:13.5px;color:var(--ink2)">🛡️ '+CONFIG.garantia+'</p>':'')+
    '<div class="author"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI · Cofundador da Notorius Wealth</span></div></div>'+
    '<div class="faq"><details><summary>Os 5 ativos são uma carteira?</summary><p>Não. São ativos que a Notorius considera interessantes para o seu perfil no momento atual. Não há percentual de alocação.</p></details>'+
-   '<details><summary>Como eu recebo?</summary><p>Assim que o pagamento é aprovado, você recebe no seu e-mail o link da sua recomendação, com os 5 ativos do seu resultado e os bônus.</p></details>'+
+   '<details><summary>Como eu recebo?</summary><p>Assim que o pagamento é aprovado, você abre a sua recomendação na hora, com os 5 ativos do seu resultado e os bônus. Guarde o seu resultado: ele aparece nesta página.</p></details>'+
    '<details><summary>Tem atualização depois?</summary><p>Não. A entrega é única. O acompanhamento mensal, com o que comprar, manter ou vender, acontece na Notorius Top Picks.</p></details>'+
    '<details><summary>Preciso ter conta no exterior?</summary><p>Não para começar. A recomendação explica o que é cada ativo, e você compra na corretora que preferir.</p></details></div>'+
    '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'Rentabilidade passada não é garantia de rentabilidade futura.</div><div style="height:90px"></div>';
@@ -660,7 +660,7 @@ function ofertaCard(){
   var ck=function(t){ return '<li><span class="ok">✓</span><span>'+t+'</span></li>'; };
   var bn=function(t,d){ return '<li><span class="gift">🎁</span><span><b>'+t+'</b>'+(d?'<em>'+d+'</em>':'')+'</span></li>'; };
   return '<div class="oc"><span class="oc-tag">🔥 Oferta especial</span>'+
-   '<h3 class="oc-t">'+esc(CONFIG.produto)+'</h3><p class="oc-s">Os 5 ativos do seu perfil, no seu e-mail</p>'+
+   '<h3 class="oc-t">'+esc(CONFIG.produto)+'</h3><p class="oc-s">Os 5 ativos do seu perfil, liberados na hora</p>'+
    '<ul class="oc-l">'+ck('5 ativos escolhidos para o seu perfil')+ck('O que é cada ativo, em linguagem simples')+ck('Reserva de emergência primeiro, se ainda faltar')+ck('Recomendação em PDF para baixar')+ck('Link da sua recomendação no e&#8209;mail, logo após o pagamento')+'</ul>'+
    '<div class="oc-b">Bônus exclusivos</div>'+
    '<ul class="oc-l bon">'+CONFIG.bonus.map(function(b){ return bn(esc(b.titulo),esc(b.texto)); }).join('')+'</ul>'+
@@ -713,7 +713,7 @@ function after(s,el){
     fixo('<button class="btn pulse" id="resolver">'+(GRATIS?'Receber minhas 5 recomendações':'Ver como resolver isso')+'</button>');
     sticky.querySelector('#resolver').onclick=function(ev){ fx(this,ev);
       if(!GRATIS){ next(); return; }
-      /* funil gratuito: pula a oferta e o checkout e abre o upsell; a recomendação vai por e-mail */
+      /* funil gratuito: pula a oferta e o checkout e abre o upsell, que tem o botão para a recomendação */
       guardaRes(); custom('FunilGratis',{funil:CONFIG.funilGratis});
       location.href=location.pathname+'?u=1&funil='+encodeURIComponent(CONFIG.funilGratis)+(PREV?'&preview=1':''); }; }
   if(s.type==='captura') setTimeout(function(){ el.querySelectorAll('.meter i').forEach(function(d){ d.style.width=d.dataset.w+'%'; }); },100);
@@ -851,7 +851,10 @@ function resultado(){
   $('#bar').style.display='none';
   var el=document.createElement('div'); el.className='screen'; stage.appendChild(el);
   if(!Object.prototype.hasOwnProperty.call(REC,perfil)){
-    el.innerHTML='<h2>Não encontramos o seu Raio-X <span class="hl">neste aparelho</span></h2><p class="sub">Abra este link no mesmo celular ou computador em que você respondeu o quiz. Se não der certo, peça o seu link pelo WhatsApp.</p>';
+    /* aberto em outro aparelho (ex.: pelo e-mail da Kiwify): a pessoa escolhe o resultado que viu no quiz */
+    var ops=[['conservador',1],['conservador',0],['moderado',1],['moderado',0],['arrojado',1]];
+    el.innerHTML='<h2>Escolha o <span class="hl">seu resultado</span></h2><p class="sub">Toque no resultado que apareceu para você no final do quiz.</p><div class="opts">'+
+      ops.map(function(o,k){ return '<a class="opt" style="color:inherit;text-decoration:none;animation-delay:'+(80+k*60)+'ms" href="?r=1&perfil='+o[0]+'&reserva='+(o[1]?'sim':'nao')+(nome?'&nome='+encodeURIComponent(nome):'')+(PREV?'&preview=1':'')+'"><span class="tx">'+esc(rotulo(recomendacao(o[0],!!o[1])))+'</span><span class="ck"></span></a>'; }).join('')+'</div>';
     return;
   }
   var r=recomendacao(perfil,temRes), DOC=QS.get('doc')==='1';   // doc=1: versão sem nome, usada para gerar os PDFs da área de membros
@@ -891,17 +894,19 @@ if(PREV){ /* autoteste da regra: só roda no modo preview */
 function upsell(){
   var sv={}; try{ sv=JSON.parse(localStorage.getItem(RKEY)||'{}')||{}; }catch(e){}
   var nome=(QS.get('nome')||sv.nome||'').slice(0,40), u=CONFIG.upsell||{};
+  /* link da recomendação: com o perfil salvo neste aparelho; sem ele, a página de resultado pede para escolher */
+  var linkRec='?r=1'+(REC[sv.perfil]?'&perfil='+encodeURIComponent(sv.perfil)+'&reserva='+(sv.reserva?'sim':'nao')+(nome?'&nome='+encodeURIComponent(nome):''):'')+(PREV?'&preview=1':'');
   $('#bar').style.display='none';
   var el=document.createElement('div'); el.className='screen'; stage.appendChild(el);
-  el.innerHTML='<h1>'+(nome?esc(nome)+', estamos':'Estamos')+' preparando as suas <span class="hl">5 recomendações</span></h1>'+
-   '<p class="sub">Nossa equipe está avaliando as suas informações e vai preparar as 5 melhores recomendações para o seu perfil neste momento. Elas chegam no seu e-mail.</p>'+
-   '<ul class="checks" style="margin-top:18px"><li class="on"><i></i>Respostas recebidas</li><li class="on"><i></i>Perfil identificado</li><li><i></i>Recomendações a caminho do seu e&#8209;mail</li></ul>'+
+  el.innerHTML='<h1>'+(nome?esc(nome)+', suas':'Suas')+' <span class="hl">5 recomendações</span> estão prontas</h1>'+
+   '<p class="sub">Nossa equipe avaliou as suas informações e separou as 5 melhores oportunidades de investimento para o seu perfil neste momento. Elas estão logo abaixo desta oferta.</p>'+
+   '<ul class="checks" style="margin-top:18px"><li class="on"><i></i>Respostas recebidas</li><li class="on"><i></i>Perfil identificado</li><li class="on"><i></i>Recomendações prontas</li></ul>'+
    (u.preco||u.titulo?'<h2 style="margin-top:26px">Enquanto isso, aproveite agora essa oferta <span class="hl">imperdível e exclusiva</span> para você</h2><div class="oc" id="upbox" style="margin-top:30px"><span class="oc-tag" id="uptag" aria-live="off">'+(u.minutos?'Oferta válida por <b id="upt" style="font-variant-numeric:tabular-nums"></b>':'Só agora')+'</span><h3 class="oc-t">'+esc(u.titulo||'')+'</h3>'+
      (u.texto?'<p class="oc-s" style="margin-top:10px;font-size:15px">'+esc(u.texto)+'</p>':'')+
      ((u.itens||[]).length?'<ul class="oc-l">'+u.itens.map(function(x){return '<li><span class="ok">✓</span><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
      (u.preco?'<div class="oc-p">'+(u.precoDe?'<s>De '+esc(u.precoDe)+' por apenas</s>':'<small>Por mais</small>')+'<b>'+esc(u.preco).replace('R$ ','<i>R$</i>')+'</b></div>':'')+
      '<a class="btn pulse" id="up" href="#">'+esc(u.botao||'Quero aproveitar')+'</a><p class="oc-safe">🔒 Compra segura pela Kiwify</p></div>':'')+
-   '<p class="fine">Não achou o e-mail em alguns minutos? Olhe a caixa de spam e a aba Promoções.</p>'+
+   '<a class="btn" id="verRec" href="'+esc(linkRec)+'" style="margin-top:26px">Ver minhas 5 recomendações</a>'+
    '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'Rentabilidade passada não é garantia de rentabilidade futura.</div>';
   var b=$('#up'); if(b) b.onclick=function(e){ e.preventDefault(); custom('UpsellClique',{funil:QS.get('funil')||'principal'});
     if(!u.checkout){ toast('Link em configuração'); return; }
