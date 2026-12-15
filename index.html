@@ -331,7 +331,7 @@ var CONFIG = {
   preco: 'R$ 19,97',        // vazio = esconde o bloco de preço
   precoDe: 'R$ 39,90',      // preço "de" da ancoragem. Vazio = mostra só "Pagamento único"
   valor: 19.97,             // mesmo preço em número, para o evento de checkout do Pixel
-  checkout: 'https://pay.kiwify.com.br/8Vc1RXI',   // mesmo checkout do quiz original. UTMs, nome e WhatsApp são repassados
+  checkout: 'https://pay.kiwify.com.br/NK985ob',   // produto Raio-X, R$ 19,97. UTMs, nome e WhatsApp são repassados
   garantia: '',             // ex.: '7 dias de garantia: se não fizer sentido, você pede o reembolso.' (vazio = não mostra)
 
   funilGratis: 'brigadeiro',   // segundo funil, gratuito: quem entra por /brigadeiro faz o cadastro e vai para a página de upsell, sem pagar. A recomendação abre pelo botão do upsell. Vazio = desliga
@@ -339,7 +339,7 @@ var CONFIG = {
   // Página de upsell (?u=1 no fim do link). É a página de obrigado da Kiwify no funil pago e o fim do quiz no funil gratuito.
   // checkout vazio = o botão avisa que o link está em configuração. precoDe vazio = mostra só o preço.
   // minutos = tempo do contador. Quem sai e volta encontra o tempo que faltava; quando zera, recomeça. 0 = sem contador.
-  upsell: {titulo:'Salve-se Quem Puder', texto:'O Salve-se Quem Puder é o único treinamento que vai te ensinar corretamente como proteger seu patrimônio das garras do governo e da canetada dos juízes e ainda lucrar em dólar em meio à situação atual.', itens:[], minutos:10, precoDe:'', preco:'R$ 60', checkout:'', botao:'Quero aproveitar esta oferta'},
+  upsell: {titulo:'Salve-se Quem Puder', texto:'O Salve-se Quem Puder é o único treinamento que vai te ensinar corretamente como proteger seu patrimônio das garras do governo e da canetada dos juízes e ainda lucrar em dólar em meio à situação atual.', itens:[], minutos:10, precoDe:'', preco:'R$ 60', checkout:'https://pay.kiwify.com.br/I5DYg1x', botao:'Quero aproveitar esta oferta'},
 
   pixelId: '1705404071250522',              // ID do Pixel da Meta. Vazio = nenhum evento é enviado
   leadWebhook: '',          // URL do painel de leads (Apps Script, ver painel/painel.gs). Recebe nome, e-mail, WhatsApp, perfil, respostas e UTMs em JSON. Vazio = o lead só segue para o checkout
