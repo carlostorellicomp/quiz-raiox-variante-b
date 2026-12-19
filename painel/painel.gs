@@ -37,7 +37,7 @@ var COLS = ['Data', 'Nome', 'E-mail', 'WhatsApp', 'Chamar', 'Perfil', 'Reserva',
 // Bônus que vão no e-mail. Os mesmos links ficam em CONFIG.bonus no index.html. Sem url, o bônus não entra no e-mail.
 var BONUS = [
   { titulo: 'Abra sua conta com benefícios na Kraken', texto: 'Utilize o link para ter cashback e bônus em Bitcoin.', url: 'https://invite.kraken.com/J7oX/umwyjzn7', botao: 'Abrir minha conta na Kraken' },
-  { titulo: 'Acesso à comunidade V3 Investimentos', texto: 'Tenha acesso a experts de investimento e tire as suas dúvidas.', url: '', botao: 'Entrar na comunidade' }
+  { titulo: 'Acesso à comunidade V3 Investimentos', texto: 'Tenha acesso a experts de investimento e tire as suas dúvidas.', url: 'https://chat.whatsapp.com/Ir2fqERSNaH0AIVpgYkuwb', botao: 'Entrar na comunidade' }
 ];
 
 // Mesma regra do index.html (REC). Se mudar um ativo lá, mude aqui também.
