@@ -287,6 +287,7 @@ h2.one{font-size:clamp(17px,5.3vw,27px);white-space:nowrap}
 .ra-i p{margin:6px 0 0;font-size:14px;color:var(--ink2)}
 .ra-i .kr{display:inline-block;margin-top:10px;font-weight:700;font-size:14px;color:var(--lime);text-decoration:underline;text-underline-offset:3px}
 .vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:13.5px}
+.vid.vert{aspect-ratio:9/16;max-width:320px;margin:14px auto 0}
 .vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ponly{display:none}
 @media print{
@@ -357,7 +358,7 @@ var CONFIG = {
   // painel/painel.gs (BONUS) tem uma cópia destes links, usada só se o painel de e-mail for ligado.
   bonusIlustrar: true,   // true = mostra os bônus mesmo sem link, com vídeo e botão de exemplo. Troque para false antes de divulgar se os links ainda não existirem.
   bonus: [
-    {titulo:'Abertura de conta promocional na Kraken', tituloEntrega:'Abra sua conta com benefícios na Kraken', texto:'Utilize o link para ter cashback e bônus em Bitcoin.', beneficios:[], video:'', url:'', botao:'Abrir minha conta na Kraken'},
+    {titulo:'Abertura de conta promocional na Kraken', tituloEntrega:'Abra sua conta com benefícios na Kraken', texto:'Utilize o link para ter cashback e bônus em Bitcoin.', beneficios:[], video:'midia/kraken.mp4', url:'https://invite.kraken.com/J7oX/umwyjzn7', botao:'Abrir minha conta na Kraken'},
     {titulo:'Acesso à comunidade V3 Investimentos', texto:'Tenha acesso a experts de investimento e tire as suas dúvidas.', beneficios:[], video:'', url:'', botao:'Entrar na comunidade'}
   ],
 
@@ -840,7 +841,7 @@ function videoHtml(u){
   if(!u) return '';
   var yt=String(u).match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/), fr=' title="Vídeo da ferramenta" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>';
   if(yt) return '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'"'+fr;
-  if(/\.(mp4|webm)(\?|$)/i.test(u)) return '<div class="vid"><video src="'+esc(u)+'" controls playsinline preload="metadata"></video></div>';
+  if(/\.(mp4|webm)(\?|$)/i.test(u)) return '<div class="vid vert"><video src="'+esc(u)+'" poster="'+esc(u.replace(/\.(mp4|webm)$/i,'.jpg'))+'" controls playsinline preload="none"></video></div>';   // shortcut: assume vídeo vertical (9:16), como o da Kraken
   return '<div class="vid"><iframe src="'+esc(u)+'"'+fr;
 }
 function resultado(){
