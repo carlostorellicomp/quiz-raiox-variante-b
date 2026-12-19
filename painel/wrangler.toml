@@ -1,0 +1,10 @@
+# Serviço de leads e e-mail do quiz Raio-X (Cloudflare Worker + D1 + Resend).
+# Segredos (não ficam neste arquivo): RESEND_KEY, CHAVE (webhook da Kiwify), PAINEL (acesso ao painel).
+name = "raiox-painel"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "raiox-leads"
+database_id = "ab389498-1386-42e9-8ac8-39d36d321212"

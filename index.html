@@ -343,7 +343,7 @@ var CONFIG = {
   upsell: {titulo:'Salve-se Quem Puder', texto:'O Salve-se Quem Puder é o único treinamento que vai te ensinar corretamente como proteger seu patrimônio das garras do governo e da canetada dos juízes e ainda lucrar em dólar em meio à situação atual.', itens:[], minutos:10, precoDe:'', preco:'R$ 60', checkout:'https://pay.kiwify.com.br/I5DYg1x', botao:'Quero aproveitar esta oferta'},
 
   pixelId: '1705404071250522',              // ID do Pixel da Meta. Vazio = nenhum evento é enviado
-  leadWebhook: '',          // URL do painel de leads (Apps Script, ver painel/painel.gs). Recebe nome, e-mail, WhatsApp, perfil, respostas e UTMs em JSON. Vazio = o lead só segue para o checkout
+  leadWebhook: 'https://raiox-painel.carlostorellicomposicoes.workers.dev/',   // serviço de leads e e-mail (Cloudflare Worker, ver painel/worker.js). Recebe nome, e-mail, WhatsApp, perfil, respostas e UTMs em JSON. Vazio = o lead só segue para o checkout
 
   // Imagens: hoje apontam para o site do quiz original. O ideal é copiar os arquivos para a hospedagem desta página e trocar a base.
   base: '.',   // imagens ficam na pasta quiz/ deste site
@@ -355,7 +355,7 @@ var CONFIG = {
   // Bônus: aparecem na oferta e na página de obrigado (?r=1 no fim do link; o upsell tem o botão para ela).
   // tituloEntrega (opcional) = título do bônus na página de entrega; na oferta vale o titulo.
   // url vazio = o botão avisa que o link está em configuração. beneficios (lista de frases) e video (YouTube, embed do Vimeo ou .mp4) são opcionais.
-  // painel/painel.gs (BONUS) tem uma cópia destes links, usada só se o painel de e-mail for ligado.
+  // painel/worker.js (BONUS) tem uma cópia destes links, usada no e-mail. Mudou aqui, mude lá e publique o worker.
   bonusIlustrar: true,   // true = mostra os bônus mesmo sem link, com vídeo e botão de exemplo. Troque para false antes de divulgar se os links ainda não existirem.
   bonus: [
     {titulo:'Abertura de conta promocional na Kraken', tituloEntrega:'Abra sua conta com benefícios na Kraken', texto:'Utilize o link para ter cashback e bônus em Bitcoin.', beneficios:[], video:'midia/kraken.mp4', url:'https://invite.kraken.com/J7oX/umwyjzn7', botao:'Abrir minha conta na Kraken'},
@@ -650,7 +650,7 @@ var VIEWS = {
    (CONFIG.garantia?'<p class="fine" style="font-size:13.5px;color:var(--ink2)">🛡️ '+CONFIG.garantia+'</p>':'')+
    '<div class="author"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI · Cofundador da Notorius Wealth</span></div></div>'+
    '<div class="faq"><details><summary>Os 5 ativos são uma carteira?</summary><p>Não. São ativos que a Notorius considera interessantes para o seu perfil no momento atual. Não há percentual de alocação.</p></details>'+
-   '<details><summary>Como eu recebo?</summary><p>Assim que o pagamento é aprovado, você abre a sua recomendação na hora, com os 5 ativos do seu resultado e os bônus. Guarde o seu resultado: ele aparece nesta página.</p></details>'+
+   '<details><summary>Como eu recebo?</summary><p>Assim que o pagamento é aprovado, você abre a sua recomendação na hora, com os 5 ativos do seu resultado e os bônus. O link também chega no seu e-mail. Guarde o seu resultado: ele aparece nesta página.</p></details>'+
    '<details><summary>Tem atualização depois?</summary><p>Não. A entrega é única. O acompanhamento mensal, com o que comprar, manter ou vender, acontece na Notorius Top Picks.</p></details>'+
    '<details><summary>Preciso ter conta no exterior?</summary><p>Não para começar. A recomendação explica o que é cada ativo, e você compra na corretora que preferir.</p></details></div>'+
    '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'Rentabilidade passada não é garantia de rentabilidade futura.</div><div style="height:90px"></div>';
@@ -900,7 +900,7 @@ function upsell(){
   $('#bar').style.display='none';
   var el=document.createElement('div'); el.className='screen'; stage.appendChild(el);
   el.innerHTML='<h1>'+(nome?esc(nome)+', suas':'Suas')+' <span class="hl">5 recomendações</span> estão prontas</h1>'+
-   '<p class="sub">Nossa equipe avaliou as suas informações e separou as 5 melhores oportunidades de investimento para o seu perfil neste momento. Elas estão logo abaixo desta oferta.</p>'+
+   '<p class="sub">Nossa equipe avaliou as suas informações e separou as 5 melhores oportunidades de investimento para o seu perfil neste momento. Elas estão logo abaixo desta oferta e também chegam no seu e-mail.</p>'+
    '<ul class="checks" style="margin-top:18px"><li class="on"><i></i>Respostas recebidas</li><li class="on"><i></i>Perfil identificado</li><li class="on"><i></i>Recomendações prontas</li></ul>'+
    (u.preco||u.titulo?'<h2 style="margin-top:26px">Enquanto isso, aproveite agora essa oferta <span class="hl">imperdível e exclusiva</span> para você</h2><div class="oc" id="upbox" style="margin-top:30px"><span class="oc-tag" id="uptag" aria-live="off">'+(u.minutos?'Oferta válida por <b id="upt" style="font-variant-numeric:tabular-nums"></b>':'Só agora')+'</span><h3 class="oc-t">'+esc(u.titulo||'')+'</h3>'+
      (u.texto?'<p class="oc-s" style="margin-top:10px;font-size:15px">'+esc(u.texto)+'</p>':'')+
