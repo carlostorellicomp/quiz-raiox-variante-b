@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Raio-X do seu patrimônio · Notorius Wealth</title>
+<title>Dolarize Seu Patrimônio em 5 Ativos · Notorius Wealth</title>
 <meta name="description" content="Responda algumas perguntas rápidas e descubra quais 5 ativos fazem sentido para o seu perfil hoje.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0E2213">
@@ -328,7 +328,7 @@ h2.one{font-size:clamp(17px,5.3vw,27px);white-space:nowrap}
    ===================================================================== */
 var CONFIG = {
   variante: 'variante_b',   // vai no "src" do checkout quando o link do anúncio não traz src, para separar as vendas deste teste
-  produto: 'Raio-X',
+  produto: 'Dolarize Seu Patrimônio em 5 Ativos',
   preco: 'R$ 19,97',        // vazio = esconde o bloco de preço
   precoDe: 'R$ 39,90',      // preço "de" da ancoragem. Vazio = mostra só "Pagamento único"
   valor: 19.97,             // mesmo preço em número, para o evento de checkout do Pixel
@@ -350,7 +350,7 @@ var CONFIG = {
   logo: '/quiz/logo-app.png',
   fotoFelipe: '/quiz/felipe.jpg',
   depoimentos: ['/quiz/dep-carlla.jpg','/quiz/dep-marco.jpg','/quiz/dep-grupo.jpg','/quiz/dep-fernando.jpg','/quiz/dep-joao.jpg'],
-  carteiras: ['/quiz/cart-1.jpg','/quiz/cart-2.jpg'],
+  carteiras: [],   // prints de rentabilidade de clientes: fora pela regra da copy (sem rentabilidade). Os arquivos seguem em quiz/cart-1.jpg e quiz/cart-2.jpg
 
   // Bônus: aparecem na oferta e na página de obrigado (?r=1 no fim do link; o upsell tem o botão para ela).
   // tituloEntrega (opcional) = título do bônus na página de entrega; na oferta vale o titulo.
@@ -369,15 +369,15 @@ var CONFIG = {
    modo 'botao' = capa com botão. modo 'pergunta' = a capa já abre com a pergunta de "onde está seu dinheiro" (preencha opcoes). */
 var CAPA = {
   prova: 'Leva 2 minutos',
-  titulo: 'As *5 grandes oportunidades* de investimento do momento para você',
-  linhas: ['As *5 grandes*','*oportunidades*','de investimento do','momento para você'],   // título em linhas: cada linha ocupa a largura toda. Vazio = usa o titulo acima, com quebra automática
-  subtitulo: 'A Notorius Wealth, uma das maiores gestoras de investimentos do Brasil, vai selecionar as *5 melhores oportunidades* de investimento para você agora, com base na sua realidade e no momento atual.',
+  titulo: 'Descubra os *5 ativos* para *dolarizar* o seu patrimônio',
+  linhas: ['Descubra os','*5 ativos* para','*dolarizar* o seu','patrimônio'],   // título em linhas: cada linha ocupa a largura toda. Vazio = usa o titulo acima, com quebra automática
+  subtitulo: 'Responda 12 perguntas rápidas. Um analista CNPI da Notorius Wealth seleciona os *5 ativos certos* para o seu perfil, com base nas suas respostas e no momento atual.',
   midia: '',          // 'mockup' | 'imagem' | 'video'
   imagem: '', video: '', imagem_tam: 'grande',
   modo: 'botao',
-  botao: 'Descobrir as 5 melhores oportunidades de investimento para mim',
+  botao: 'Descobrir meus 5 ativos',
   pergunta: '', opcoes: [], animar: false,   // opcoes: [{emoji:'🏦', texto:'Poupança ou banco grande'}, ...]
-  nota: ''
+  nota: 'Powered by V3'
 };
 
 /* ============ CONTEÚDO (igual ao quiz original) ============ */
@@ -415,7 +415,6 @@ var DOLAR = {'Nada':[100,0,'0%'],'Menos de 10%':[94,6,'menos de 10%'],'10% a 30%
 var P4T = {'Gerente do banco':'quem decide onde você investe é o gerente do banco','Assessor':'quem decide onde você investe é um assessor','Eu, pesquisando sozinho':'você decide tudo sozinho, pesquisando','Sigo dicas da internet':'suas decisões vêm de dicas da internet'};
 var P6T = {'Risco Brasil e contas públicas':'o risco Brasil','Real perdendo valor':'ver o real perdendo valor','Não saber se meus investimentos são bons':'não saber se seus investimentos são bons','Perder dinheiro na bolsa':'perder dinheiro na bolsa'};
 var DES = {'Ter uma parte protegida em dólar':'ter uma parte do patrimônio protegida em dólar','Não depender do gerente para decidir':'parar de depender do gerente para decidir','Saber por que tenho cada ativo':'saber por que você tem cada ativo','Estar protegido se o Brasil piorar':'estar protegido se o Brasil piorar'};
-var TITULO = {'Risco Brasil e contas públicas':'Seu patrimônio não precisa ficar refém do <span class="hl">risco Brasil</span>','Real perdendo valor':'Pare de deixar todo o seu dinheiro numa <span class="hl">moeda só</span>','Não saber se meus investimentos são bons':'Saiba quais ativos fazem sentido para o seu perfil hoje, <span class="hl">e por quê</span>','Perder dinheiro na bolsa':'Investir com <span class="hl">critério</span>, e não com palpite'};
 
 /* Recomendação por perfil (regra do Felipe). Para trocar um ativo, edite REC; o texto de cada um fica em ATIVOS. */
 var REC = {
@@ -437,6 +436,8 @@ var ATIVOS = {
 };
 /* Diagnóstico de cada perfil: aparece no resultado e no PDF. */
 var NOMEP = {conservador:'Conservador',moderado:'Moderado',arrojado:'Arrojado'};
+/* Rodapé de todas as páginas (copy de 21/12/2026): aviso de risco e selo. */
+var RODAPE = 'Investimentos envolvem riscos. Rentabilidade passada não garante rentabilidade futura. A decisão de investir é sua.<br>Powered by V3';
 function rotulo(r){ return 'Perfil '+NOMEP[r.perfil]+' · '+(r.reserva?'com':'sem')+' reserva de emergência'; }
 var RES_SIM = 'Sim, já tenho';
 function recomendacao(perfil,temReserva){
@@ -495,10 +496,12 @@ function save(){ if(PREV) return; try{sessionStorage.setItem(KEY,JSON.stringify(
 /* parâmetros de entrada (UTMs, fbclid, src...) guardados durante a sessão */
 var PARAMS = (function(){
   var p = {}; try{ p = JSON.parse(sessionStorage.getItem(KEY+'_params')||'{}'); }catch(e){}
-  QS.forEach(function(v,k){ if(['preview','step','r','u','perfil','reserva','nome','doc'].indexOf(k)<0) p[k]=v; });
+  QS.forEach(function(v,k){ if(['preview','step','r','u','perfil','reserva','nome','doc','lp','pos'].indexOf(k)<0) p[k]=v; });
   try{ sessionStorage.setItem(KEY+'_params',JSON.stringify(p)); }catch(e){}
   return p;
 })();
+var POS = QS.get('pos')==='1';   // ?pos=1: quem comprou pela LP (sem quiz) responde as perguntas depois do pagamento e vai direto para os 5 ativos
+function fimPos(){ guardaRes(); location.href=location.pathname+'?r=1&perfil='+perfilInv()+'&reserva='+(A.reserva===RES_SIM?'sim':'nao')+(PREV?'&preview=1':''); }
 var GRATIS = !!CONFIG.funilGratis && String(PARAMS.funil||'').toLowerCase()===CONFIG.funilGratis;
 var $ = function(s,r){return (r||document).querySelector(s)};
 var stage = $('#stage'), sticky = $('#sticky');
@@ -510,7 +513,9 @@ $('#logo').src = img(CONFIG.logo);
 function skip(i){ return S[i] && ((S[i].type==='deps' && !CONFIG.depoimentos.length) || (S[i].id==='p3' && A._p3capa && A.p3)); }
 var lockNext=false;
 function next(){ if(lockNext) return; lockNext=true; setTimeout(function(){lockNext=false;},350);
-  var i=cur+1; while(skip(i)) i++; cur=i; render(); save(); window.scrollTo({top:0,behavior:'smooth'}); }
+  var i=cur+1; while(skip(i)) i++;
+  if(POS && S[i].type==='captura'){ fimPos(); return; }
+  cur=i; render(); save(); window.scrollTo({top:0,behavior:'smooth'}); }
 var pend=null;
 
 function render(){
@@ -619,13 +624,13 @@ var VIEWS = {
   return h+'</div><button class="btn pulse" data-next>Continuar</button>';
  },
  analise:function(){
-  return '<div class="lbl">Analisando</div><h2>Montando o seu <span class="hl">Raio-X</span></h2>'+
+  return '<div class="lbl">Analisando</div><h2>Montando a sua <span class="hl">análise</span></h2>'+
    '<div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="66" stroke="rgba(242,246,238,.1)" stroke-width="10" fill="none"/><circle id="arc" cx="75" cy="75" r="66" stroke="#A8E63A" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="414.7"/></svg><div class="pct" id="pct">0%</div></div>'+
    '<ul class="checks"><li><i></i>Medindo sua exposição ao Brasil</li><li><i></i>Identificando o que está travando seus investimentos</li><li><i></i>Calculando sua nota de proteção</li></ul>';
  },
  captura:function(){
-  return '<div class="lbl">Seu Raio-X está pronto</div><h2>Suas <span class="hl">recomendações</span> estão prontas</h2>'+
-   '<p class="sub">Preencha seus dados para abrir o seu Raio-X e '+(GRATIS?'liberar o seu acesso gratuito':'garantir o seu desconto')+'.</p>'+
+  return '<div class="lbl">Sua análise está pronta</div><h2>Seus <span class="hl">5 ativos</span> estão prontos</h2>'+
+   '<p class="sub">Preencha seus dados para ver a sua nota de proteção e '+(GRATIS?'liberar o seu acesso gratuito':'liberar o seu desconto')+'.</p>'+
    '<div class="locked"><div class="blurbox">'+raioxBody(true)+'</div><div class="lockmsg"><span>🔒 Bloqueado</span></div></div>'+
    '<form id="cap" novalidate style="margin-top:18px"><div class="field"><input id="nome" autocomplete="given-name" placeholder="Seu nome" value="'+esc(lead.nome||'')+'"></div>'+
    '<div class="field"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Seu melhor e-mail" value="'+esc(lead.email||'')+'"></div>'+
@@ -635,14 +640,13 @@ var VIEWS = {
  },
  raiox:function(){
   var nome=(lead.nome||'').split(' ')[0];
-  return '<div class="lbl">'+(nome?esc(nome)+', este é o seu Raio-X':'Este é o seu Raio-X')+'</div><h2>Sua nota de <span class="hl">proteção do patrimônio</span></h2><div>'+raioxBody(false)+'</div>'+
+  return '<div class="lbl">'+(nome?esc(nome)+', esta é a sua análise':'Esta é a sua análise')+'</div><h2>Sua nota de <span class="hl">proteção do patrimônio</span></h2><div>'+raioxBody(false)+'</div>'+
    '<div class="stk-sp"></div>';
  },
  oferta:function(){
   var nome = (lead.nome||'').split(' ')[0];
-  var t = TITULO[A.p6] || TITULO['Não saber se meus investimentos são bons'];
-  return '<div class="lbl">'+(nome?esc(nome)+', seu próximo passo':'Seu próximo passo')+'</div><h1>'+t+'</h1>'+
-   '<p class="sub">Receba <b style="color:var(--ink)">5 ativos escolhidos para o seu perfil</b>, liberados na hora, com '+CONFIG.bonus.length+' bônus.</p>'+
+  return '<div class="lbl">'+(nome?esc(nome)+', seu próximo passo':'Seu próximo passo')+'</div><h1>Dolarize seu patrimônio em <span class="hl">5 ativos</span></h1>'+
+   '<p class="sub">Os <b style="color:var(--ink)">5 ativos certos para o seu perfil</b>, escolhidos por analista CNPI. Liberado na hora, com '+CONFIG.bonus.length+' bônus.</p>'+
    '<div class="fb" style="max-width:none">Seu resultado: <b>'+rotulo(recomendacao(perfilInv(),A.reserva===RES_SIM))+'</b>.</div>'+
    ofertaCard()+
    '<div class="box"><h3>Como funciona</h3><div class="flow"><div><span>1</span>Pagamento aprovado</div><em>→</em><div><span>2</span>Acesso liberado na hora</div><em>→</em><div><span>3</span>Seus 5 ativos e os bônus</div></div></div>'+
@@ -653,11 +657,11 @@ var VIEWS = {
    '<details><summary>Como eu recebo?</summary><p>Assim que o pagamento é aprovado, você abre a sua recomendação na hora, com os 5 ativos do seu resultado e os bônus. O link também chega no seu e-mail. Guarde o seu resultado: ele aparece nesta página.</p></details>'+
    '<details><summary>Tem atualização depois?</summary><p>Não. A entrega é única. O acompanhamento mensal, com o que comprar, manter ou vender, acontece na Notorius Top Picks.</p></details>'+
    '<details><summary>Preciso ter conta no exterior?</summary><p>Não para começar. A recomendação explica o que é cada ativo, e você compra na corretora que preferir.</p></details></div>'+
-   '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'Rentabilidade passada não é garantia de rentabilidade futura.</div><div style="height:90px"></div>';
+   '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+RODAPE+'</div><div style="height:90px"></div>';
  }
 };
 
-function ofertaCard(){
+function ofertaCard(botao){
   var ck=function(t){ return '<li><span class="ok">✓</span><span>'+t+'</span></li>'; };
   var bn=function(t,d){ return '<li><span class="gift">🎁</span><span><b>'+t+'</b>'+(d?'<em>'+d+'</em>':'')+'</span></li>'; };
   return '<div class="oc"><span class="oc-tag">🔥 Oferta especial</span>'+
@@ -666,7 +670,7 @@ function ofertaCard(){
    '<div class="oc-b">Bônus exclusivos</div>'+
    '<ul class="oc-l bon">'+CONFIG.bonus.map(function(b){ return bn(esc(b.titulo),esc(b.texto)); }).join('')+'</ul>'+
    (CONFIG.preco?'<div class="oc-p">'+(CONFIG.precoDe?'<s>De '+CONFIG.precoDe+' por apenas</s>':'<small>Pagamento único</small>')+'<b>'+CONFIG.preco.replace('R$ ','<i>R$</i>')+'</b></div>':'')+
-   '<a class="btn pulse buy-in" href="#">Quero meus 5 ativos</a>'+
+   '<a class="btn pulse buy-in" href="#">'+(botao||'Quero meus 5 ativos')+'</a>'+
    '<p class="oc-safe">🔒 Compra segura pela Kiwify</p></div>';
 }
 
@@ -696,7 +700,7 @@ function after(s,el){
     /* cada linha do título cresce até a largura do bloco; refaz quando a fonte carrega e quando a tela muda */
     var fitT=function(){ var h=el.querySelector('h1.fit'); if(!h) return; [].forEach.call(h.children,function(l){ l.style.fontSize='40px'; l.style.fontSize=Math.min(84,Math.floor(40*h.clientWidth/l.offsetWidth*10)/10)+'px'; }); };
     fitT(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitT); window.addEventListener('resize',fitT);
-    if(!el.querySelector('.capa-opts')) fixo('<button class="btn pulse" id="start">'+esc(CAPA.botao||'Fazer meu Raio-X agora')+'</button>');
+    if(!el.querySelector('.capa-opts')) fixo('<button class="btn pulse" id="start">'+esc(CAPA.botao||'Descobrir meus 5 ativos')+'</button>');
     var st0=sticky.querySelector('#start');
     if(st0) st0.onclick=function(ev){ fx(this,ev); custom('QuizInicio'); next(); };
     el.querySelectorAll('.capa-opts .opt').forEach(function(b){ b.onclick=function(ev){
@@ -711,7 +715,7 @@ function after(s,el){
   if(s.type==='demo') demo(el);
   if(s.type==='deps') carousel(el);
   if(s.type==='raiox'){ setTimeout(function(){ animateScore(el); },300); setTimeout(confetti,400);
-    fixo('<button class="btn pulse" id="resolver">'+(GRATIS?'Receber minhas 5 recomendações':'Ver como resolver isso')+'</button>');
+    fixo('<button class="btn pulse" id="resolver">'+'Ver meus 5 ativos'+'</button>');
     sticky.querySelector('#resolver').onclick=function(ev){ fx(this,ev);
       if(!GRATIS){ next(); return; }
       /* funil gratuito: pula a oferta e o checkout e abre o upsell, que tem o botão para a recomendação */
@@ -816,20 +820,23 @@ function capture(el){
 /* localStorage: a página de resultado abre depois do pagamento, às vezes em outra aba */
 function guardaRes(){ if(!PREV) try{ localStorage.setItem(RKEY, JSON.stringify({perfil:perfilInv(), reserva:A.reserva===RES_SIM, nome:(lead.nome||'').split(' ')[0]})); }catch(e){} }
 
+/* Vai para o checkout. origem = "src" (separa as vendas de cada caminho do teste) quando o anúncio não traz src; marca vai no sck. */
+function checkout(conteudo, origem, marca){
+  evt('InitiateCheckout',{content_name:conteudo,value:CONFIG.valor,currency:'BRL'});
+  if(!CONFIG.checkout){ toast('Checkout em configuração'); return; }
+  var u=new URL(CONFIG.checkout);
+  Object.keys(PARAMS).forEach(function(k){ if(!u.searchParams.has(k)) u.searchParams.set(k,PARAMS[k]); });
+  if(!u.searchParams.has('src')) u.searchParams.set('src',origem);
+  if(lead.nome) u.searchParams.set('name',lead.nome); if(lead.email) u.searchParams.set('email',lead.email); if(lead.tel) u.searchParams.set('phone',lead.tel);
+  var sck=u.searchParams.get('sck'); u.searchParams.set('sck',(sck?sck+'.':'')+marca);
+  location.href=u.toString();
+}
+
 function offer(){
   guardaRes();
   evt('ViewContent',{content_name:'Oferta quiz 5 ativos'});
   sticky.innerHTML='<a class="btn pulse" id="buy" href="#">Quero meus 5 ativos</a>'; sticky.classList.add('on');
-  var go=function(e){ e.preventDefault();
-    evt('InitiateCheckout',{content_name:'Quiz 5 ativos',value:CONFIG.valor,currency:'BRL'});
-    if(!CONFIG.checkout){ toast('Checkout em configuração'); return; }
-    var u=new URL(CONFIG.checkout);
-    Object.keys(PARAMS).forEach(function(k){ if(!u.searchParams.has(k)) u.searchParams.set(k,PARAMS[k]); });
-    if(!u.searchParams.has('src')) u.searchParams.set('src',CONFIG.variante);
-    if(lead.nome) u.searchParams.set('name',lead.nome); if(lead.email) u.searchParams.set('email',lead.email); if(lead.tel) u.searchParams.set('phone',lead.tel);
-    var sck=u.searchParams.get('sck'); u.searchParams.set('sck',(sck?sck+'.':'')+'perfil_'+perfilInv()+'.res_'+(A.reserva===RES_SIM?'sim':'nao'));
-    location.href=u.toString();
-  };
+  var go=function(e){ e.preventDefault(); checkout('Quiz 5 ativos', CONFIG.variante, 'perfil_'+perfilInv()+'.res_'+(A.reserva===RES_SIM?'sim':'nao')); };
   $('#buy').onclick=go;
   document.querySelectorAll('.buy-in').forEach(function(b){ b.onclick=go; });
 }
@@ -855,7 +862,8 @@ function resultado(){
     /* aberto em outro aparelho (ex.: pelo e-mail da Kiwify): a pessoa escolhe o resultado que viu no quiz */
     var ops=[['conservador',1],['conservador',0],['moderado',1],['moderado',0],['arrojado',1]];
     el.innerHTML='<h2>Escolha o <span class="hl">seu resultado</span></h2><p class="sub">Toque no resultado que apareceu para você no final do quiz.</p><div class="opts">'+
-      ops.map(function(o,k){ return '<a class="opt" style="color:inherit;text-decoration:none;animation-delay:'+(80+k*60)+'ms" href="?r=1&perfil='+o[0]+'&reserva='+(o[1]?'sim':'nao')+(nome?'&nome='+encodeURIComponent(nome):'')+(PREV?'&preview=1':'')+'"><span class="tx">'+esc(rotulo(recomendacao(o[0],!!o[1])))+'</span><span class="ck"></span></a>'; }).join('')+'</div>';
+      ops.map(function(o,k){ return '<a class="opt" style="color:inherit;text-decoration:none;animation-delay:'+(80+k*60)+'ms" href="?r=1&perfil='+o[0]+'&reserva='+(o[1]?'sim':'nao')+(nome?'&nome='+encodeURIComponent(nome):'')+(PREV?'&preview=1':'')+'"><span class="tx">'+esc(rotulo(recomendacao(o[0],!!o[1])))+'</span><span class="ck"></span></a>'; }).join('')+'</div>'+
+      '<p class="fine" style="font-size:14px;margin-top:18px">Ainda não respondeu as perguntas? <a href="?pos=1'+(PREV?'&preview=1':'')+'" style="color:var(--lime)">Responder agora</a></p>';
     return;
   }
   var r=recomendacao(perfil,temRes), DOC=QS.get('doc')==='1';   // doc=1: versão sem nome, usada para gerar os PDFs da área de membros
@@ -866,9 +874,9 @@ function resultado(){
      '<a class="btn" data-bonus="'+i+'" '+(b.url?'href="'+esc(b.url)+'" target="_blank" rel="noopener"':'href="#" data-vazio="1"')+'>'+esc(b.botao)+'</a></div>'; };
   var topo=!DOC && CONFIG.bonus[0] && temB(CONFIG.bonus[0]), T=topo?'h2':'h1';   // os bônus aparecem antes da recomendação
   var kr=CONFIG.bonus[0];   // bônus 1 = Kraken: o link se repete nos ativos de cripto
-  var h='<div class="ponly">Notorius Wealth · Raio-X do patrimônio</div>'+
+  var h='<div class="ponly">Notorius Wealth · Dolarize Seu Patrimônio em 5 Ativos</div>'+
    (topo?'<div class="noprint"><h1>'+(nome?esc(nome)+', suas':'Suas')+' recomendações <span class="hl">estão abaixo</span></h1><p class="sub">Mas antes, aproveite estes '+CONFIG.bonus.filter(temB).length+' bônus gratuitos.</p>'+CONFIG.bonus.map(function(b,i){ return temB(b)?bon(b,i):''; }).join('')+'</div>':'')+
-   (DOC ? '<h1>Resultado: <span class="hl">'+NOMEP[r.perfil]+'</span>, '+(r.reserva?'com':'sem')+' reserva</h1><p class="sub">Se o seu resultado no Raio-X foi <b>'+rotulo(r)+'</b>, estes são os seus 5 ativos.</p>'
+   (DOC ? '<h1>Resultado: <span class="hl">'+NOMEP[r.perfil]+'</span>, '+(r.reserva?'com':'sem')+' reserva</h1><p class="sub">Se o seu resultado no quiz foi <b>'+rotulo(r)+'</b>, estes são os seus 5 ativos.</p>'
         : '<'+T+(topo?' style="margin-top:34px"':'')+'>'+(nome&&!topo?esc(nome)+', estes':'Estes')+' são os seus <span class="hl">5 ativos</span></'+T+'>')+
    (r.reserva?'':'<div class="fb"><b>Reserva primeiro.</b> Monte a sua reserva de emergência no Tesouro Selic antes de comprar os outros ativos.</div>')+
    '<div class="ra">';
@@ -879,7 +887,7 @@ function resultado(){
    '<p class="fine noprint">Na janela que abrir, escolha “Salvar como PDF”.</p>'+
    (topo?'':CONFIG.bonus.map(function(b,i){ return temB(b)?bon(b,i):''; }).join(''))+
    '<div class="author noprint"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI · Cofundador da Notorius Wealth</span></div></div>'+
-   '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'São ativos que a Notorius considera interessantes para o seu perfil no momento atual, sem percentual de alocação. Rentabilidade passada não é garantia de rentabilidade futura.</div>';
+   '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'São ativos que a Notorius considera interessantes para o seu perfil no momento atual, sem percentual de alocação. '+RODAPE+'</div>';
   el.innerHTML=h;
   /* shortcut: o download usa a impressão do navegador (Salvar como PDF); trocar por PDF gerado se o Felipe quiser um arquivo com layout próprio */
   $('#pdf').onclick=function(){ custom('ResultadoDownload',{perfil:r.perfil}); window.print(); };
@@ -899,16 +907,18 @@ function upsell(){
   var linkRec='?r=1'+(REC[sv.perfil]?'&perfil='+encodeURIComponent(sv.perfil)+'&reserva='+(sv.reserva?'sim':'nao')+(nome?'&nome='+encodeURIComponent(nome):''):'')+(PREV?'&preview=1':'');
   $('#bar').style.display='none';
   var el=document.createElement('div'); el.className='screen'; stage.appendChild(el);
-  el.innerHTML='<h1>'+(nome?esc(nome)+', suas':'Suas')+' <span class="hl">5 recomendações</span> estão prontas</h1>'+
-   '<p class="sub">Nossa equipe avaliou as suas informações e separou as 5 melhores oportunidades de investimento para o seu perfil neste momento. Elas estão logo abaixo desta oferta e também chegam no seu e-mail.</p>'+
-   '<ul class="checks" style="margin-top:18px"><li class="on"><i></i>Respostas recebidas</li><li class="on"><i></i>Perfil identificado</li><li class="on"><i></i>Recomendações prontas</li></ul>'+
+  var temPerfil=!!REC[sv.perfil];   // sem perfil salvo = comprou pela LP, sem quiz: responde as perguntas agora
+  if(!temPerfil) linkRec='?pos=1'+(PREV?'&preview=1':'');
+  el.innerHTML=(temPerfil?'<h1>'+(nome?esc(nome)+', seus':'Seus')+' <span class="hl">5 ativos</span> estão prontos</h1>':'<h1>Falta 1 passo para os seus <span class="hl">5 ativos</span></h1>')+
+   '<p class="sub">'+(temPerfil?'Nossa equipe avaliou as suas informações e separou os 5 ativos certos para o seu perfil neste momento. Eles estão logo abaixo desta oferta e também chegam no seu e-mail.':'Responda 12 perguntas rápidas sobre o seu perfil e veja na hora os 5 ativos certos para você. O botão está logo abaixo desta oferta, e o link também chega no seu e-mail.')+'</p>'+
+   (temPerfil?'<ul class="checks" style="margin-top:18px"><li class="on"><i></i>Respostas recebidas</li><li class="on"><i></i>Perfil identificado</li><li class="on"><i></i>5 ativos prontos</li></ul>':'')+
    (u.preco||u.titulo?'<h2 style="margin-top:26px">Enquanto isso, aproveite agora essa oferta <span class="hl">imperdível e exclusiva</span> para você</h2><div class="oc" id="upbox" style="margin-top:30px"><span class="oc-tag" id="uptag" aria-live="off">'+(u.minutos?'Oferta válida por <b id="upt" style="font-variant-numeric:tabular-nums"></b>':'Só agora')+'</span><h3 class="oc-t">'+esc(u.titulo||'')+'</h3>'+
      (u.texto?'<p class="oc-s" style="margin-top:10px;font-size:15px">'+esc(u.texto)+'</p>':'')+
      ((u.itens||[]).length?'<ul class="oc-l">'+u.itens.map(function(x){return '<li><span class="ok">✓</span><span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+
      (u.preco?'<div class="oc-p">'+(u.precoDe?'<s>De '+esc(u.precoDe)+' por apenas</s>':'<small>Por mais</small>')+'<b>'+esc(u.preco).replace('R$ ','<i>R$</i>')+'</b></div>':'')+
      '<a class="btn pulse" id="up" href="#">'+esc(u.botao||'Quero aproveitar')+'</a><p class="oc-safe">🔒 Compra segura pela Kiwify</p></div>':'')+
-   '<a class="btn" id="verRec" href="'+esc(linkRec)+'" style="margin-top:26px">Ver minhas 5 recomendações</a>'+
-   '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'Rentabilidade passada não é garantia de rentabilidade futura.</div>';
+   '<a class="btn" id="verRec" href="'+esc(linkRec)+'" style="margin-top:26px">'+(temPerfil?'Ver meus 5 ativos':'Responder e ver meus 5 ativos')+'</a>'+
+   '<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+RODAPE+'</div>';
   var b=$('#up'); if(b) b.onclick=function(e){ e.preventDefault(); custom('UpsellClique',{funil:QS.get('funil')||'principal'});
     if(!u.checkout){ toast('Link em configuração'); return; }
     var c=new URL(u.checkout); Object.keys(PARAMS).forEach(function(k){ if(!c.searchParams.has(k)) c.searchParams.set(k,PARAMS[k]); });
@@ -926,11 +936,56 @@ function upsell(){
   }
 }
 
-if(QS.get('u')==='1') upsell();
+/* ============ LPs A e B (?lp=a | ?lp=b; pastas /a e /b): página de vendas sem quiz, direto para o checkout ============
+   Copy de 21/12/2026. Dobras sem dado real (depoimentos, "como comprar") ficaram de fora até o material chegar. */
+function lp(v){
+  $('#bar').style.display='none';
+  var el=document.createElement('div'); el.className='screen'; stage.appendChild(el);
+  var ck=function(t){ return '<li><span class="ok">✓</span><span>'+t+'</span></li>'; }, bn=function(t){ return '<li><span class="gift">🎁</span><span><b>Bônus:</b> '+t+'</span></li>'; };
+  var btn=function(t){ return '<a class="btn pulse buy-in" href="#" style="margin-top:22px">'+t+'</a>'; };
+  var selo='<p class="fine">Powered by V3</p>';
+  var entrega='<ul class="oc-l">'+ck('<b>Os 5 ativos para o seu perfil</b>, em PDF e no e-mail')+ck('<b>Por que cada um está ali</b>, explicado em linguagem simples')+bn('conta na Kraken')+bn('comunidade V3 Investimentos')+'</ul>';
+  var assina='<div class="author"><img src="'+img(CONFIG.fotoFelipe)+'" alt="Felipe Guimarães"><div><b>Felipe Guimarães</b><span>Analista CNPI</span></div></div><p class="sub"><b style="color:var(--ink)">Felipe Guimarães, analista CNPI</b>, escolhe os ativos para o seu perfil.</p>'+selo;
+  var garantia='<p class="fine" style="font-size:13.5px;color:var(--ink2)">🛡️ 7 dias de garantia. Não gostou, devolvemos o seu dinheiro.</p>';
+  var rodape='<div class="legal">'+(CONFIG.avisoLegal?CONFIG.avisoLegal+'<br>':'')+'Investimentos envolvem riscos. Rentabilidade passada não garante rentabilidade futura. Este material não é promessa de ganho.<br>Powered by V3</div>';
+  var box=function(t,p){ return '<div class="box"><h3 style="text-align:left">'+t+'</h3><p class="hint" style="text-align:left;margin:8px 0 0;max-width:none">'+p+'</p></div>'; };
+  var faq=function(q,a){ return '<details><summary>'+q+'</summary><p>'+a+'</p></details>'; };
+  el.innerHTML = v==='b'
+   ? '<h1>Os 3 erros de quem guarda dinheiro só em real (e os <span class="hl">5 ativos</span> para corrigir)</h1>'+
+     '<p class="sub">Leitura de 2 minutos. No final, os 5 ativos certos para o seu perfil, escolhidos por analista CNPI.</p>'+
+     '<a class="btn pulse" href="#erros" style="margin-top:22px">Ver os 3 erros</a>'+selo+
+     '<div id="erros" style="scroll-margin-top:70px">'+
+     box('Erro 1: deixar tudo numa moeda só.','Se o real perde valor, tudo o que você tem perde junto.')+
+     box('Erro 2: achar que dólar é só para quem é rico.','Hoje dá para começar com pouco, pela internet.')+
+     box('Erro 3: escolher ativo por dica de rede social.','O ativo certo depende do seu perfil, não do que está na moda.')+'</div>'+
+     '<h2 style="margin-top:34px">Dolarize Seu Patrimônio em <span class="hl">5 Ativos</span></h2><p class="sub">Você diz o seu perfil e recebe os 5 ativos para corrigir os 3 erros.</p>'+
+     '<div class="box">'+entrega+'</div>'+assina+ofertaCard('Quero meus 5 ativos')+garantia+rodape
+   : '<h1>Dolarize seu patrimônio em <span class="hl">5 ativos</span></h1>'+
+     '<p class="sub">Os 5 ativos certos para o seu perfil, escolhidos por um analista CNPI. Para quem tem dinheiro só em real e não sabe por onde começar.</p>'+
+     btn('Quero meus 5 ativos · '+esc(CONFIG.preco))+selo+
+     '<div class="box"><p style="margin:0">Você trabalha, junta, guarda. E tudo fica em real.</p><p style="margin:10px 0 0">Quando o dólar sobe, o que você juntou compra menos. A viagem fica mais cara, o carro, o celular, a vida.</p><p style="margin:10px 0 0"><b>Quem tem patrimônio de verdade não deixa tudo numa moeda só.</b></p></div>'+
+     '<h2 style="margin-top:34px">O que é</h2><p class="sub">Você responde algumas perguntas sobre o seu perfil e recebe <b style="color:var(--ink)">5 ativos</b> para começar a dolarizar o patrimônio. Sem planilha complicada, sem economês.</p>'+
+     '<div class="box"><h3 style="text-align:left">O que você recebe</h3>'+entrega+'</div>'+assina+
+     ofertaCard('Quero dolarizar meu patrimônio')+garantia+
+     '<div class="faq">'+faq('Preciso de muito dinheiro para começar?','Não.')+
+     faq('Preciso abrir conta fora do Brasil?','Não para começar. A recomendação explica o que é cada ativo, e você compra na corretora que preferir.')+
+     faq('Isso é recomendação de investimento?','É uma análise de um analista CNPI para o seu perfil; a decisão é sempre sua.')+
+     faq('Tem garantia de retorno?','Não. Nenhum investimento tem.')+
+     faq('Como recebo?','Na hora, por e-mail.')+'</div>'+
+     btn('Quero meus 5 ativos · '+esc(CONFIG.preco))+rodape;
+  var marca='lp_'+v;
+  el.querySelectorAll('.buy-in').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); checkout('LP '+v.toUpperCase()+' 5 ativos', marca, marca); }; });
+  evt('ViewContent',{content_name:'LP '+v.toUpperCase()+' 5 ativos'});
+}
+
+if(QS.get('lp')==='a'||QS.get('lp')==='b') lp(QS.get('lp'));
+else if(QS.get('u')==='1') upsell();
 else if(QS.get('r')==='1') resultado();
 else {
   if(!S[cur]) cur=0;
   if(S[cur].type==='analise' && !PREV) cur++;
+  if(POS && cur===0) cur=1;   // depois da compra não tem capa: começa na primeira pergunta
+  if(POS && ['captura','raiox','oferta'].indexOf(S[cur].type)>=0) fimPos(); else
   render();
 }
 </script>

@@ -64,9 +64,17 @@ function botao(url, texto) {
   return '<p style="margin:14px 0 22px"><a href="' + html(url) + '" style="background:#A8E63A;color:#0E2213;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:10px;display:inline-block">' + html(texto) + '</a></p>';
 }
 
-/** pago = true: e-mail de quem comprou. false: funil gratuito. */
+/** pago = true: e-mail de quem comprou. false: funil gratuito. rec = null: comprou pela LP, sem quiz; o e-mail leva o link das perguntas. */
 export function montaEmail(nome, rec, pago) {
   const p = primeiroNome(nome);
+  if (!rec) return {
+    subject: (p ? p + ', falta' : 'Falta') + ' 1 passo para os seus 5 ativos',
+    html: '<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#1c2a20;font-size:15px;line-height:1.5"><p>' + (p ? 'Olá, ' + html(p) + '.' : 'Olá.') + '</p>' +
+      '<p>Seu pagamento foi aprovado. Responda 12 perguntas rápidas sobre o seu perfil e veja na hora os 5 ativos certos para você, com os seus bônus.</p>' +
+      botao(PAGINA + '?pos=1', 'Responder e ver meus 5 ativos') +
+      '<p>Felipe Guimarães<br><span style="color:#55635a">Analista CNPI · Notorius Wealth</span></p>' +
+      '<p style="color:#8a958d;font-size:11.5px;margin-top:24px">Investimentos envolvem riscos. Rentabilidade passada não garante rentabilidade futura. A decisão de investir é sua.</p></div>'
+  };
   const itens = rec.ativos.map((a, i) =>
     '<tr><td style="padding:10px 12px;border-bottom:1px solid #e6eadf;font-weight:700;color:#0E2213">' + (i + 1) + '. ' + html(a) +
     '</td><td style="padding:10px 12px;border-bottom:1px solid #e6eadf;color:#55635a;font-size:13px">' + html(TIPO[a]) + '</td></tr>').join('');
@@ -75,7 +83,7 @@ export function montaEmail(nome, rec, pago) {
   const corpo =
     '<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#1c2a20;font-size:15px;line-height:1.5">' +
     '<p>' + (p ? 'Olá, ' + html(p) + '.' : 'Olá.') + '</p>' +
-    '<p>' + (pago ? 'Seu pagamento foi aprovado. ' : '') + 'Suas 5 recomendações estão prontas.</p>' +
+    '<p>' + (pago ? 'Seu pagamento foi aprovado. ' : '') + 'Seus 5 ativos estão prontos.</p>' +
     botao(link(nome, rec), 'Abrir minha recomendação completa') +
     '<p>Estes são os seus 5 ativos:</p>' +
     '<table style="border-collapse:collapse;width:100%;margin:6px 0 14px">' + itens + '</table>' +
@@ -83,8 +91,8 @@ export function montaEmail(nome, rec, pago) {
     '<p>Na página você encontra a explicação de cada ativo e pode baixar a recomendação em PDF.</p>' +
     (bonus ? '<h3 style="margin:26px 0 0;color:#0E2213">Seus bônus</h3>' + bonus : '') +
     '<p>Felipe Guimarães<br><span style="color:#55635a">Analista CNPI · Notorius Wealth</span></p>' +
-    '<p style="color:#8a958d;font-size:11.5px;margin-top:24px">São ativos que a Notorius considera interessantes para o seu perfil no momento atual, sem percentual de alocação. Rentabilidade passada não é garantia de rentabilidade futura.</p></div>';
-  return { subject: (p ? p + ', suas' : 'Suas') + ' 5 recomendações e bônus do Raio-X', html: corpo };
+    '<p style="color:#8a958d;font-size:11.5px;margin-top:24px">São ativos que a Notorius considera interessantes para o seu perfil no momento atual, sem percentual de alocação. Investimentos envolvem riscos. Rentabilidade passada não garante rentabilidade futura. A decisão de investir é sua.</p></div>';
+  return { subject: (p ? p + ', seus' : 'Seus') + ' 5 ativos e bônus', html: corpo };
 }
 
 async function enviar(env, nome, email, rec, pago) {
@@ -156,8 +164,10 @@ async function compra(env, d) {
   const url = rec ? link(nome, rec) : '';
   let enviado;
   if (!email) enviado = 'Não (sem e-mail)';
-  else if (!rec) enviado = 'Não (perfil não encontrado, enviar manualmente)';
-  else enviado = await enviar(env, nome, email, rec, true);
+  else {
+    enviado = await enviar(env, nome, email, rec, true);
+    if (!rec && enviado === 'Sim') enviado = 'Sim (sem perfil: link das perguntas)';   // compra pela LP, sem quiz
+  }
 
   if (l) {
     await env.DB.prepare("UPDATE leads SET status='Comprou', enviado=?, pedido=?, link=? WHERE id=?").bind(enviado, pedido, url, l.id).run();

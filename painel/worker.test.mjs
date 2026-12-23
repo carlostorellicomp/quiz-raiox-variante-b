@@ -46,4 +46,6 @@ await post('?k=kiw', { order_id: 'p3', order_status: 'refunded', Customer: { ema
 assert.equal(await (await w.fetch(new Request('https://x/?p=errada'), env)).text(), 'ok');
 const pagina = await (await w.fetch(new Request('https://x/?p=pan'), env)).text();
 assert.ok(pagina.includes('ana@x.com') && pagina.includes('wa.me/5511999990000'));
+await post('?k=kiw', { order_id: 'p4', order_status: 'paid', Customer: { full_name: 'Lia', email: 'lia@x.com' }, TrackingParameters: { sck: 'lp_a' } });
+assert.equal(enviados.length, 4); assert.ok(enviados[3].html.includes('?pos=1')); assert.equal(rows[4].enviado, 'Sim (sem perfil: link das perguntas)');
 console.log('ok');
